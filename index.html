@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Habit Quest — Daily Schedule & Reward Bank</title>
+<title>Habit Quest — Kid Logins & Parent Approvals</title>
 <style>
   :root {
     --bg: #eef2f7;
@@ -16,7 +16,10 @@
     --accent: #f97316;
     --accent-soft: #ffedd5;
     --gold: #eab308;
+    --warn: #d97706;
+    --warn-soft: #fef3c7;
     --success: #059669;
+    --danger: #dc2626;
     --header-bg: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
   }
 
@@ -29,9 +32,18 @@
     --header-bg: linear-gradient(135deg, #1e1b4b 0%, #4338ca 100%);
   }
 
+  body.mode-parent {
+    --bg: #f1f5f9;
+    --primary: #334155;
+    --primary-soft: #e2e8f0;
+    --accent: #0284c7;
+    --accent-soft: #e0f2fe;
+    --header-bg: linear-gradient(135deg, #0f172a 0%, #334155 100%);
+  }
+
   * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
   body { margin: 0; background: var(--bg); color: var(--ink); padding: 16px; transition: background 0.25s ease; }
-  .wrap { max-width: 960px; margin: 0 auto; }
+  .wrap { max-width: 980px; margin: 0 auto; }
 
   header {
     background: var(--header-bg);
@@ -53,29 +65,63 @@
     background: rgba(255, 255, 255, 0.16);
     border: 1px solid rgba(255, 255, 255, 0.28);
   }
-  h1 { margin: 0; font-size: 1.45rem; letter-spacing: 0.4px; }
-  .subtitle { color: rgba(255, 255, 255, 0.82); font-size: 0.9rem; margin-top: 3px; }
+  h1 { margin: 0; font-size: 1.4rem; letter-spacing: 0.3px; }
+  .subtitle { color: rgba(255, 255, 255, 0.85); font-size: 0.9rem; margin-top: 3px; }
 
-  .controls-right { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-  .tabs { display: flex; gap: 8px; background: rgba(255,255,255,0.12); padding: 5px; border-radius: 999px; }
-  .tab {
-    border: none; background: transparent; color: #fff;
-    padding: 8px 14px; border-radius: 999px; font-weight: 700; cursor: pointer;
-    display: inline-flex; align-items: center; gap: 6px; font-size: 0.9rem;
+  .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .pill-btn {
+    border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.14);
+    color: #fff; padding: 8px 13px; border-radius: 999px; font-weight: 700; cursor: pointer;
+    font-size: 0.86rem;
   }
-  .tab.active { background: #fff; color: var(--ink); box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+  .pill-btn:hover { background: rgba(255,255,255,0.24); }
+  .pill-btn.solid { background: #fff; color: var(--ink); border-color: #fff; }
 
-  .name-edit {
-    display: inline-flex; align-items: center; gap: 6px;
-    background: rgba(255,255,255,0.14); padding: 6px 10px; border-radius: 12px;
+  .panel {
+    background: var(--card); border: 2px solid var(--border); border-radius: 18px; padding: 18px;
+    margin-bottom: 16px;
   }
-  .name-edit input {
-    width: 115px; border: none; border-radius: 8px; padding: 5px 8px;
-    font-weight: 700; color: var(--ink); background: #fff; font-size: 0.85rem;
+  .panel h2 {
+    margin: 0 0 14px; font-size: 1.08rem; border-bottom: 2px solid #f1f5f9;
+    padding-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+
+  /* Login Gate */
+  .login-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+  .login-card {
+    border: 2px solid #e2e8f0; border-radius: 16px; padding: 16px; background: #f8fafc;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .login-head { display: flex; align-items: center; gap: 10px; }
+  .avatar {
+    width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center;
+    font-size: 1.45rem; background: var(--primary-soft);
+  }
+  .pin-row { display: flex; gap: 8px; }
+  .pin-input {
+    flex: 1; border: 2px solid #cbd5e1; border-radius: 10px; padding: 8px 10px;
+    font-weight: 700; font-size: 0.95rem; background: #fff;
+  }
+  .emoji-picks { display: flex; gap: 6px; flex-wrap: wrap; }
+  .emoji-chip {
+    border: 1.5px solid #cbd5e1; background: #fff; border-radius: 999px;
+    padding: 4px 9px; cursor: pointer; font-size: 0.9rem;
+  }
+  .emoji-chip:hover { border-color: var(--primary); }
+
+  /* Kid workspace */
+  .kid-bar {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    background: var(--card); border: 2px solid var(--border); border-radius: 16px;
+    padding: 12px 16px; margin-bottom: 16px;
+  }
+  .name-box { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .name-box input {
+    border: 2px solid #cbd5e1; border-radius: 10px; padding: 7px 10px; font-weight: 700;
   }
 
   .stats {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
     gap: 12px; margin-bottom: 16px;
   }
   .stat {
@@ -84,55 +130,33 @@
   }
   .stat-ico {
     width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center;
-    font-size: 1.3rem; background: var(--primary-soft); flex-shrink: 0;
+    font-size: 1.25rem; background: var(--primary-soft); flex-shrink: 0;
   }
-  .stat:nth-child(2) .stat-ico { background: var(--accent-soft); }
-  .stat:nth-child(3) .stat-ico { background: #fef9c3; }
-  .stat:nth-child(4) .stat-ico { background: #ede9fe; }
-  .stat .num { font-size: 1.5rem; font-weight: 800; color: var(--ink); line-height: 1.1; }
-  .stat .lbl { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; }
+  .stat .num { font-size: 1.45rem; font-weight: 800; line-height: 1.1; }
+  .stat .lbl { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; font-weight: 700; }
 
   .progress-wrap {
     background: var(--card); border: 2px solid var(--border); border-radius: 16px;
     padding: 14px 18px; margin-bottom: 16px;
   }
-  .progress-top { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 0.95rem; }
-  .streak-pill {
-    padding: 3px 10px; border-radius: 999px; font-size: 0.78rem;
-    background: #f1f5f9; color: var(--muted); border: 1px solid var(--border);
-  }
-  .streak-pill.qualified { background: #dcfce7; color: #166534; border-color: #86efac; }
-  .bar-bg { height: 16px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 10px; position: relative; }
+  .bar-bg { height: 15px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 10px; }
   .bar-fill {
     height: 100%; width: 0%;
     background: linear-gradient(90deg, var(--primary), var(--accent), var(--gold));
     transition: width 0.25s ease;
   }
-  .progress-note { font-size: 0.82rem; color: var(--muted); margin-top: 8px; }
 
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
 
-  .panel {
-    background: var(--card); border: 2px solid var(--border); border-radius: 18px; padding: 18px;
-  }
-  .panel h2 {
-    margin: 0 0 14px; font-size: 1.08rem; border-bottom: 2px solid #f1f5f9;
-    padding-bottom: 10px; display: flex; align-items: center; justify-content: space-between;
-  }
-  .count-chip {
-    font-size: 0.78rem; font-weight: 800; padding: 3px 9px; border-radius: 999px;
-    background: var(--primary-soft); color: var(--primary);
-  }
-
   .item {
     width: 100%; text-align: left; color: var(--ink);
-    display: flex; align-items: center; gap: 12px;
+    display: flex; align-items: center; gap: 11px;
     padding: 11px 12px; border: 2px solid #e2e8f0; border-radius: 14px;
     margin-bottom: 9px; cursor: pointer; transition: 0.15s ease; background: #f8fafc;
-    font-size: 0.94rem;
   }
-  .item:hover, .item:focus-visible { border-color: var(--primary); transform: translateY(-1px); outline: none; }
+  .item:hover:not(:disabled) { border-color: var(--primary); transform: translateY(-1px); }
+  .item:disabled { cursor: default; opacity: 0.92; }
   .check-ring {
     width: 26px; height: 26px; border-radius: 999px; border: 2px solid #94a3b8;
     display: grid; place-items: center; flex-shrink: 0; font-weight: 900; font-size: 0.85rem;
@@ -140,175 +164,245 @@
   }
   .item-body { flex: 1; min-width: 0; }
   .time { font-size: 0.76rem; font-weight: 800; color: var(--primary); display: block; }
-  .title { font-weight: 600; }
-  .item.done { background: #ecfdf5; border-color: #6ee7b7; }
-  .item.done .check-ring { background: var(--success); border-color: var(--success); color: #fff; }
-  .item.done .title { text-decoration: line-through; color: #475569; }
+  .title { font-weight: 600; font-size: 0.94rem; }
   .badge {
-    background: var(--primary); color: #fff; font-weight: 800; font-size: 0.8rem;
+    background: var(--primary); color: #fff; font-weight: 800; font-size: 0.78rem;
     padding: 5px 10px; border-radius: 999px; white-space: nowrap;
   }
-  .item.done .badge { background: var(--success); }
+  .item.pending { background: var(--warn-soft); border-color: #fcd34d; }
+  .item.pending .check-ring { background: var(--warn); border-color: var(--warn); color: #fff; }
+  .item.pending .badge { background: var(--warn); }
+  .item.approved { background: #ecfdf5; border-color: #6ee7b7; }
+  .item.approved .check-ring { background: var(--success); border-color: var(--success); color: #fff; }
+  .item.approved .title { text-decoration: line-through; color: #475569; }
+  .item.approved .badge { background: var(--success); }
 
-  .rewards { margin-top: 16px; }
   .reward-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 12px; }
   .reward {
     border: 2px solid #e2e8f0; border-radius: 14px; padding: 14px;
     display: flex; flex-direction: column; justify-content: space-between; gap: 12px; background: #f8fafc;
   }
-  .reward-ico { font-size: 1.4rem; margin-bottom: 4px; display: block; }
+
+  .btn {
+    border: none; border-radius: 10px; padding: 8px 12px; font-weight: 700; cursor: pointer;
+    background: var(--accent); color: #fff; font-size: 0.86rem;
+  }
+  .btn:disabled { background: #cbd5e1; color: #64748b; cursor: not-allowed; }
+  .btn-secondary { background: #e2e8f0; color: var(--ink); }
+  .btn-approve { background: var(--success); color: #fff; }
+  .btn-reject { background: var(--danger); color: #fff; }
+
+  .queue-list { display: grid; gap: 10px; }
+  .queue-card {
+    border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 12px 14px; background: #f8fafc;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .chip {
+    font-size: 0.76rem; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+    background: var(--primary-soft); color: var(--primary);
+  }
+  .chip.warn { background: var(--warn-soft); color: #92400e; }
 
   .history-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
   @media (max-width: 780px) { .history-grid { grid-template-columns: 1fr; } }
-  .history-card {
-    border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 12px 14px; background: #f8fafc;
-  }
-  .history-card h3 { margin: 0 0 8px; font-size: 0.92rem; color: var(--ink); }
-  .history-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 0.85rem; }
+  .history-card { border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 12px 14px; background: #f8fafc; }
+  .history-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; font-size: 0.85rem; }
   .history-row {
-    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    display: flex; justify-content: space-between; gap: 8px;
     background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 7px 10px;
   }
-  .tag-pass { background: #dcfce7; color: #166534; font-weight: 700; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; }
-  .tag-miss { background: #f1f5f9; color: #475569; font-weight: 700; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; }
 
-  .btn {
-    border: none; border-radius: 11px; padding: 9px 13px; font-weight: 700; cursor: pointer;
-    background: var(--accent); color: #fff; font-size: 0.88rem;
+  .parent-settings {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;
+    margin-top: 14px; padding-top: 14px; border-top: 2px solid #f1f5f9;
   }
-  .btn:hover:not(:disabled) { filter: brightness(0.95); }
-  .btn:disabled { background: #cbd5e1; color: #64748b; cursor: not-allowed; }
-  .btn-secondary { background: #e2e8f0; color: var(--ink); }
-  .footer-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; justify-content: space-between; align-items: center; }
-  .action-group { display: flex; flex-wrap: wrap; gap: 8px; }
-
   .toast {
     position: fixed; bottom: 18px; right: 18px; background: var(--ink); color: #fff;
     padding: 11px 16px; border-radius: 14px; font-weight: 700; opacity: 0;
-    pointer-events: none; transition: opacity 0.25s ease; box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    pointer-events: none; transition: opacity 0.25s ease; z-index: 50;
   }
   .toast.show { opacity: 1; }
-
-  @media print {
-    body { background: #fff; padding: 0; }
-    .controls-right, .footer-actions, .rewards, .toast { display: none !important; }
-    header { background: #fff; color: #000; border: 2px solid #000; box-shadow: none; }
-    .subtitle { color: #333; }
-    .stat, .progress-wrap, .panel { border-color: #999; break-inside: avoid; }
-    .grid { grid-template-columns: 1fr 1fr; }
-  }
+  .hidden { display: none !important; }
 </style>
 </head>
 <body class="mode-kid">
 <div class="wrap">
   <header>
     <div class="brand">
-      <div class="mode-orb" id="modeOrb" aria-hidden="true">☀️</div>
+      <div class="mode-orb" id="modeOrb" aria-hidden="true">🌟</div>
       <div>
-        <h1 id="boardTitle">✦ HABIT QUEST</h1>
-        <div class="subtitle" id="dateLabel"></div>
+        <h1 id="headerTitle">✦ HABIT QUEST</h1>
+        <div class="subtitle" id="headerSub">Sign in to your quest track or open Parent Approvals</div>
       </div>
     </div>
-    <div class="controls-right">
-      <div class="tabs" role="tablist" aria-label="Switch Kid Profile">
-        <button class="tab active" id="tabKid" type="button" onclick="switchProfile('kid')">☀️ <span id="tabKidName">Leo (8-Yr)</span></button>
-        <button class="tab" id="tabTeen" type="button" onclick="switchProfile('teen')">🌙 <span id="tabTeenName">Maya (Teen)</span></button>
-      </div>
-      <label class="name-edit" title="Customize active kid's display name">
-        <span style="font-size:0.78rem;font-weight:700;">Name:</span>
-        <input id="nameInput" type="text" maxlength="16" onchange="renameProfile(this.value)" aria-label="Active kid name" />
-      </label>
+    <div class="top-actions">
+      <button class="pill-btn" type="button" onclick="openLoginView()">Switch Account</button>
+      <button class="pill-btn solid" type="button" onclick="openParentGate()">🛡️ Parent (<span id="pendingTotal">0</span>)</button>
     </div>
   </header>
 
-  <div class="stats">
-    <div class="stat">
-      <div class="stat-ico">⚡</div>
-      <div><div class="num" id="todayPts">0</div><div class="lbl">Earned Today</div></div>
-    </div>
-    <div class="stat">
-      <div class="stat-ico">🏦</div>
-      <div><div class="num" id="bankPts">0</div><div class="lbl">Reward Bank</div></div>
-    </div>
-    <div class="stat">
-      <div class="stat-ico">🔥</div>
-      <div><div class="num" id="streakDays">0</div><div class="lbl">Day Streak</div></div>
-    </div>
-    <div class="stat">
-      <div class="stat-ico">🛡️</div>
-      <div><div class="num" id="levelLabel">Lvl 1</div><div class="lbl">Quest Rank</div></div>
-    </div>
-  </div>
+  <!-- LOGIN VIEW -->
+  <section class="panel" id="loginView">
+    <h2><span>Choose Your Quest Login</span><span class="chip">Separate Tracks</span></h2>
+    <div class="login-grid">
+      <div class="login-card">
+        <div class="login-head">
+          <div class="avatar">☀️</div>
+          <div>
+            <strong id="loginKidName">Leo (8-Yr)</strong>
+            <div style="font-size:0.8rem;color:var(--muted);">8-Year-Old Mode · Default PIN: 1111</div>
+          </div>
+        </div>
+        <div class="pin-row">
+          <input class="pin-input" id="pinKid" type="password" inputmode="numeric" maxlength="6" placeholder="Enter PIN or emoji code" />
+          <button class="btn" type="button" onclick="loginKid('kid')">Enter</button>
+        </div>
+        <div class="emoji-picks" aria-label="Quick emoji passcode buttons for Kid 1">
+          <button class="emoji-chip" type="button" onclick="appendPin('pinKid','🦊')">🦊</button>
+          <button class="emoji-chip" type="button" onclick="appendPin('pinKid','🦁')">🦁</button>
+          <button class="emoji-chip" type="button" onclick="appendPin('pinKid','🌟')">🌟</button>
+          <button class="emoji-chip" type="button" onclick="clearPin('pinKid')">Clear</button>
+        </div>
+      </div>
 
-  <div class="progress-wrap">
-    <div class="progress-top">
-      <span>Daily Goal Progress (100 pts)</span>
-      <div style="display:flex;align-items:center;gap:8px;">
-        <span class="streak-pill" id="streakPill">Need 60 pts for streak</span>
+      <div class="login-card">
+        <div class="login-head">
+          <div class="avatar">🌙</div>
+          <div>
+            <strong id="loginTeenName">Maya (Teen)</strong>
+            <div style="font-size:0.8rem;color:var(--muted);">Teenager Mode · Default PIN: 2222</div>
+          </div>
+        </div>
+        <div class="pin-row">
+          <input class="pin-input" id="pinTeen" type="password" inputmode="numeric" maxlength="6" placeholder="Enter PIN or emoji code" />
+          <button class="btn" type="button" onclick="loginKid('teen')">Enter</button>
+        </div>
+        <div class="emoji-picks" aria-label="Quick emoji passcode buttons for Kid 2">
+          <button class="emoji-chip" type="button" onclick="appendPin('pinTeen','🎧')">🎧</button>
+          <button class="emoji-chip" type="button" onclick="appendPin('pinTeen','⚡')">⚡</button>
+          <button class="emoji-chip" type="button" onclick="appendPin('pinTeen','🌌')">🌌</button>
+          <button class="emoji-chip" type="button" onclick="clearPin('pinTeen')">Clear</button>
+        </div>
+      </div>
+
+      <div class="login-card">
+        <div class="login-head">
+          <div class="avatar">🛡️</div>
+          <div>
+            <strong>Parent Account</strong>
+            <div style="font-size:0.8rem;color:var(--muted);">Approve submissions · Default PIN: 1234</div>
+          </div>
+        </div>
+        <div class="pin-row">
+          <input class="pin-input" id="pinParent" type="password" inputmode="numeric" maxlength="8" placeholder="Parent PIN" />
+          <button class="btn btn-approve" type="button" onclick="loginParent()">Unlock</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- KID WORKSPACE -->
+  <section id="kidView" class="hidden">
+    <div class="kid-bar">
+      <div class="name-box">
+        <strong>Your Name:</strong>
+        <input id="kidNameInput" type="text" maxlength="18" placeholder="Enter name" />
+        <button class="btn btn-secondary" type="button" onclick="saveKidName()">Save Name</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-secondary" type="button" onclick="startNewDay()">Start New Day</button>
+        <button class="btn btn-secondary" type="button" onclick="logout()">Log Out</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="stat-ico">⚡</div><div><div class="num" id="todayPts">0</div><div class="lbl">Approved Today</div></div></div>
+      <div class="stat"><div class="stat-ico">⏳</div><div><div class="num" id="pendingPts">0</div><div class="lbl">Pending Pts</div></div></div>
+      <div class="stat"><div class="stat-ico">🏦</div><div><div class="num" id="bankPts">0</div><div class="lbl">Reward Bank</div></div></div>
+      <div class="stat"><div class="stat-ico">🔥</div><div><div class="num" id="streakDays">0</div><div class="lbl">Day Streak</div></div></div>
+    </div>
+
+    <div class="progress-wrap">
+      <div style="display:flex;justify-content:space-between;font-weight:800;">
+        <span>Daily Approved Goal (100 pts · 60 pts for streak)</span>
         <span id="pctLabel">0%</span>
       </div>
+      <div class="bar-bg"><div class="bar-fill" id="barFill"></div></div>
     </div>
-    <div class="bar-bg"><div class="bar-fill" id="barFill"></div></div>
-    <div class="progress-note" id="progressNote">Complete quests to fill the bar. Each kid keeps an independent bank, streak, and history.</div>
-  </div>
 
-  <div class="grid">
+    <div class="grid">
+      <div class="panel">
+        <h2><span>1. Daily Time-Slot Quests</span><span class="chip" id="schedChip">0/8</span></h2>
+        <div id="scheduleList"></div>
+      </div>
+      <div class="panel">
+        <h2><span>2. Self-Care &amp; Good Habits</span><span class="chip" id="habitChip">0/9</span></h2>
+        <div id="habitList"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2><span>3. Reward Shop (Requests Need Parent Approval)</span><span class="chip" id="bankChip">0 pts bank</span></h2>
+      <div class="reward-grid" id="rewardList"></div>
+
+      <div class="history-grid">
+        <div class="history-card">
+          <strong>📅 Day History</strong>
+          <ul class="history-list" id="kidDayHistory"></ul>
+        </div>
+        <div class="history-card">
+          <strong>🎁 Redemptions &amp; Status</strong>
+          <ul class="history-list" id="kidRedemptionHistory"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PARENT CONSOLE -->
+  <section id="parentView" class="hidden">
     <div class="panel">
       <h2>
-        <span>1. Daily Time-Slot Quests</span>
-        <span class="count-chip" id="schedCount">0/8</span>
+        <span>🛡️ Parent Approval Queue</span>
+        <button class="btn btn-secondary" type="button" onclick="logout()">Lock Parent Mode</button>
       </h2>
-      <div id="scheduleList"></div>
-    </div>
-    <div class="panel">
-      <h2>
-        <span>2. Self-Care &amp; Good Habits</span>
-        <span class="count-chip" id="habitCount">0/9</span>
-      </h2>
-      <div id="habitList"></div>
-    </div>
-  </div>
+      <div id="approvalQueue" class="queue-list"></div>
 
-  <div class="panel rewards">
-    <h2>
-      <span>3. Reward Redemption Shop</span>
-      <span class="count-chip" id="bankChip">0 pts available</span>
-    </h2>
-    <div class="reward-grid" id="rewardList"></div>
-
-    <div class="history-grid">
-      <div class="history-card">
-        <h3>📅 Separate Day History (<span id="dayHistName">Kid</span>)</h3>
-        <ul class="history-list" id="dayHistoryList"></ul>
-      </div>
-      <div class="history-card">
-        <h3>🎁 Redemption Log (<span id="redHistName">Kid</span>)</h3>
-        <ul class="history-list" id="redemptionList"></ul>
-      </div>
-    </div>
-
-    <div class="footer-actions">
-      <div class="action-group">
-        <button class="btn btn-secondary" type="button" onclick="exportBackup()">Export Backup (.json)</button>
-        <button class="btn btn-secondary" type="button" onclick="document.getElementById('importFile').click()">Import Backup</button>
-        <input id="importFile" type="file" accept="application/json" style="display:none" onchange="importBackup(event)" />
-      </div>
-      <div class="action-group">
-        <button class="btn btn-secondary" type="button" onclick="startNewDay()">Start New Day (Keep Bank)</button>
-        <button class="btn btn-secondary" type="button" onclick="window.print()">Print Today's Sheet</button>
+      <div class="parent-settings">
+        <div class="login-card">
+          <strong>Kid 1 Passcode (8-Yr)</strong>
+          <div class="pin-row">
+            <input class="pin-input" id="setPinKid" type="text" maxlength="8" />
+            <button class="btn" type="button" onclick="updateKidPin('kid')">Save</button>
+          </div>
+        </div>
+        <div class="login-card">
+          <strong>Kid 2 Passcode (Teen)</strong>
+          <div class="pin-row">
+            <input class="pin-input" id="setPinTeen" type="text" maxlength="8" />
+            <button class="btn" type="button" onclick="updateKidPin('teen')">Save</button>
+          </div>
+        </div>
+        <div class="login-card">
+          <strong>Parent PIN</strong>
+          <div class="pin-row">
+            <input class="pin-input" id="setPinParent" type="password" maxlength="8" />
+            <button class="btn btn-approve" type="button" onclick="updateParentPin()">Save</button>
+          </div>
+        </div>
       </div>
     </div>
-  </div>
+  </section>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-const STORAGE_KEY = "habitQuestV3";
+const STORAGE_KEY = "habitQuestV4";
 
-const DATA = {
+const TEMPLATES = {
   kid: {
     defaultName: "Leo (8-Yr)",
+    defaultPin: "1111",
     orb: "☀️",
     schedule: [
       { id: "ks1", icon: "🛏️", time: "7:00 AM", title: "Wake up & make bed", pts: 5 },
@@ -334,6 +428,7 @@ const DATA = {
   },
   teen: {
     defaultName: "Maya (Teen)",
+    defaultPin: "2222",
     orb: "🌙",
     schedule: [
       { id: "ts1", icon: "⏰", time: "7:00 AM", title: "Wake up on time (no snooze)", pts: 5 },
@@ -360,56 +455,55 @@ const DATA = {
 };
 
 const REWARDS = [
-  { id: "r1", icon: "🎮", title: "30 Min Extra Screen Time", desc: "Video games, TV, or phone time", cost: 30 },
-  { id: "r2", icon: "🍨", title: "Pick Tonight's Treat", desc: "Choose family dessert, snack, or dinner", cost: 50 },
-  { id: "r3", icon: "🦉", title: "1 Hr Weekend Screen / Stay Up Late", desc: "1 hr screen time OR +30 min bedtime", cost: 75 },
-  { id: "r4", icon: "🎬", title: "Movie Pick or Chore Pass", desc: "Pick weekend movie OR skip 1 small chore", cost: 150 },
-  { id: "r5", icon: "🎟️", title: "$10 Gift Card / Special Outing", desc: "Toy, book, game credit, or outing", cost: 300 }
+  { id: "r1", icon: "🎮", title: "30 Min Extra Screen Time", cost: 30 },
+  { id: "r2", icon: "🍨", title: "Pick Tonight's Treat", cost: 50 },
+  { id: "r3", icon: "🦉", title: "1 Hr Weekend Screen / Stay Up Late", cost: 75 },
+  { id: "r4", icon: "🎬", title: "Movie Pick or Chore Pass", cost: 150 },
+  { id: "r5", icon: "🎟️", title: "$10 Gift Card / Special Outing", cost: 300 }
 ];
 
-function getTodayKey() {
+function todayKey() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-function defaultProfile(key) {
+function makeKid(key) {
   return {
-    name: DATA[key].defaultName,
-    done: {},
+    name: TEMPLATES[key].defaultName,
+    pin: TEMPLATES[key].defaultPin,
+    // task status: "pending" | "approved"
+    tasks: {},
     bank: 0,
     streak: 0,
-    totalEarned: 0,
-    lastDate: getTodayKey(),
-    history: [],
-    dayHistory: []
+    lastDate: todayKey(),
+    dayHistory: [],
+    redemptions: [] // { id, title, cost, status: "pending"|"approved"|"rejected", date }
   };
 }
 
 function loadState() {
   try {
     const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (raw && raw.kid && raw.teen) {
+    if (raw && raw.kids && raw.parentPin) {
       return {
-        kid: { ...defaultProfile("kid"), ...raw.kid },
-        teen: { ...defaultProfile("teen"), ...raw.teen }
+        parentPin: raw.parentPin,
+        kids: {
+          kid: { ...makeKid("kid"), ...raw.kids.kid },
+          teen: { ...makeKid("teen"), ...raw.kids.teen }
+        }
       };
     }
-  } catch (e) {
-    console.warn("Could not read saved progress.", e);
-  }
-  return { kid: defaultProfile("kid"), teen: defaultProfile("teen") };
+  } catch {}
+  return { parentPin: "1234", kids: { kid: makeKid("kid"), teen: makeKid("teen") } };
 }
 
-let profile = "kid";
 let state = loadState();
+let view = "login"; // "login" | "kid" | "parent"
+let activeKid = null;
 let toastTimer;
 
 function save() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch (e) {
-    console.warn("Could not save progress.", e);
-  }
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
 }
 
 function toast(msg) {
@@ -420,224 +514,351 @@ function toast(msg) {
   toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
 }
 
-function switchProfile(p) {
-  profile = p;
-  document.body.classList.toggle("mode-kid", p === "kid");
-  document.body.classList.toggle("mode-teen", p === "teen");
-  document.getElementById("tabKid").classList.toggle("active", p === "kid");
-  document.getElementById("tabTeen").classList.toggle("active", p === "teen");
+function appendPin(inputId, ch) {
+  const el = document.getElementById(inputId);
+  if (el.value.length < 8) el.value += ch;
+}
+function clearPin(inputId) {
+  document.getElementById(inputId).value = "";
+}
+
+function loginKid(key) {
+  const val = document.getElementById(key === "kid" ? "pinKid" : "pinTeen").value.trim();
+  if (val !== state.kids[key].pin) {
+    toast("Wrong PIN/code. Try again!");
+    return;
+  }
+  activeKid = key;
+  view = "kid";
+  document.getElementById("pinKid").value = "";
+  document.getElementById("pinTeen").value = "";
+  render();
+  toast(`Welcome back, ${state.kids[key].name}!`);
+}
+
+function openParentGate() {
+  if (view === "parent") return;
+  const pin = prompt("Enter Parent PIN:");
+  if (pin === null) return;
+  if (pin.trim() !== state.parentPin) {
+    toast("Incorrect Parent PIN.");
+    return;
+  }
+  view = "parent";
+  activeKid = null;
   render();
 }
 
-function renameProfile(val) {
-  const clean = val.trim();
-  state[profile].name = clean || DATA[profile].defaultName;
+function loginParent() {
+  const val = document.getElementById("pinParent").value.trim();
+  if (val !== state.parentPin) {
+    toast("Incorrect Parent PIN.");
+    return;
+  }
+  document.getElementById("pinParent").value = "";
+  view = "parent";
+  activeKid = null;
+  render();
+}
+
+function openLoginView() {
+  view = "login";
+  activeKid = null;
+  render();
+}
+
+function logout() {
+  view = "login";
+  activeKid = null;
+  render();
+  toast("Signed out.");
+}
+
+function saveKidName() {
+  if (!activeKid) return;
+  const val = document.getElementById("kidNameInput").value.trim();
+  state.kids[activeKid].name = val || TEMPLATES[activeKid].defaultName;
   save();
   render();
-  toast(`Updated name to ${state[profile].name}`);
+  toast("Name updated!");
 }
 
-function toggleTask(id, pts) {
-  const s = state[profile];
-  if (s.done[id]) {
-    if (s.bank < pts) {
-      toast("Can't uncheck — those points were already spent!");
-      return;
-    }
-    delete s.done[id];
-    s.bank -= pts;
-    s.totalEarned = Math.max(0, s.totalEarned - pts);
+function submitTask(taskId, pts, title) {
+  const k = state.kids[activeKid];
+  const current = k.tasks[taskId];
+  if (current === "approved") {
+    toast("Already approved by Parent!");
+    return;
+  }
+  if (current === "pending") {
+    delete k.tasks[taskId];
+    toast("Withdrew pending submission.");
   } else {
-    s.done[id] = true;
-    s.bank += pts;
-    s.totalEarned += pts;
-    toast(`+${pts} pts for ${s.name}!`);
+    k.tasks[taskId] = "pending";
+    toast(`Submitted "${title}" for Parent approval!`);
   }
   save();
   render();
 }
 
-function redeem(rewardId) {
-  const reward = REWARDS.find(r => r.id === rewardId);
-  if (!reward) return;
-  const s = state[profile];
-  if (s.bank < reward.cost) return;
-  if (!confirm(`Redeem "${reward.title}" (${reward.cost} pts) for ${s.name}?`)) return;
-
-  s.bank -= reward.cost;
-  s.history.unshift({
-    title: reward.title,
-    cost: reward.cost,
+function requestReward(rewardId) {
+  const r = REWARDS.find(x => x.id === rewardId);
+  const k = state.kids[activeKid];
+  if (!r || k.bank < r.cost) return;
+  k.redemptions.unshift({
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    title: r.title,
+    cost: r.cost,
+    status: "pending",
     date: new Date().toLocaleDateString(undefined, { month: "short", day: "numeric" })
   });
-  s.history = s.history.slice(0, 8);
   save();
-  toast(`Redeemed: ${reward.title}!`);
   render();
+  toast(`Requested "${r.title}" — waiting for Parent approval!`);
 }
 
-function getTodayPts() {
-  const s = state[profile];
-  const all = [...DATA[profile].schedule, ...DATA[profile].habits];
-  return all.reduce((sum, item) => sum + (s.done[item.id] ? item.pts : 0), 0);
+function getTaskTotals(key) {
+  const k = state.kids[key];
+  const all = [...TEMPLATES[key].schedule, ...TEMPLATES[key].habits];
+  let approved = 0, pending = 0;
+  for (const item of all) {
+    if (k.tasks[item.id] === "approved") approved += item.pts;
+    if (k.tasks[item.id] === "pending") pending += item.pts;
+  }
+  return { approved, pending };
 }
 
 function startNewDay() {
-  const s = state[profile];
-  const todayKey = getTodayKey();
-  if (s.lastDate === todayKey) {
-    toast(`Already on today's sheet for ${s.name}!`);
+  const k = state.kids[activeKid];
+  const tKey = todayKey();
+  if (k.lastDate === tKey) {
+    toast("Already on today's sheet!");
     return;
   }
-
-  const todayPts = getTodayPts();
-  const qualified = todayPts >= 60;
-  const msg = qualified
-    ? `Close ${s.lastDate} for ${s.name} with ${todayPts} pts (+1 streak) and start today?`
-    : `Close ${s.lastDate} for ${s.name} with ${todayPts} pts (no streak) and start today?`;
-  if (!confirm(msg)) return;
-
-  s.dayHistory.unshift({
-    date: s.lastDate,
-    pts: todayPts,
-    streakMet: qualified
-  });
-  s.dayHistory = s.dayHistory.slice(0, 10);
-  if (qualified) s.streak += 1;
-  s.done = {};
-  s.lastDate = todayKey;
+  const { approved } = getTaskTotals(activeKid);
+  const streakMet = approved >= 60;
+  if (!confirm(`Close ${k.lastDate} (${approved} approved pts) and start today?`)) return;
+  k.dayHistory.unshift({ date: k.lastDate, pts: approved, streakMet });
+  k.dayHistory = k.dayHistory.slice(0, 10);
+  if (streakMet) k.streak += 1;
+  k.tasks = {};
+  k.lastDate = tKey;
   save();
-  toast(qualified ? `New day started! ${s.name} streak +1 🔥` : `New day started for ${s.name}.`);
   render();
 }
 
-function exportBackup() {
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `habit-quest-backup-${getTodayKey()}.json`;
-  a.click();
-  URL.revokeObjectURL(url);
-  toast("Backup exported!");
+function approveTask(kidKey, taskId, pts) {
+  const k = state.kids[kidKey];
+  if (k.tasks[taskId] !== "pending") return;
+  k.tasks[taskId] = "approved";
+  k.bank += pts;
+  save();
+  render();
+  toast(`Approved +${pts} pts for ${k.name}!`);
 }
 
-function importBackup(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      const parsed = JSON.parse(reader.result);
-      if (!parsed.kid || !parsed.teen) throw new Error("Invalid format");
-      state = {
-        kid: { ...defaultProfile("kid"), ...parsed.kid },
-        teen: { ...defaultProfile("teen"), ...parsed.teen }
-      };
-      save();
-      render();
-      toast("Backup restored for both kids!");
-    } catch {
-      toast("Could not import that file.");
-    }
-  };
-  reader.readAsText(file);
-  event.target.value = "";
+function rejectTask(kidKey, taskId) {
+  const k = state.kids[kidKey];
+  delete k.tasks[taskId];
+  save();
+  render();
+  toast(`Returned submission for ${k.name}.`);
 }
 
-function renderList(elId, items) {
-  const s = state[profile];
+function approveRedemption(kidKey, redId) {
+  const k = state.kids[kidKey];
+  const item = k.redemptions.find(x => x.id === redId);
+  if (!item || item.status !== "pending") return;
+  if (k.bank < item.cost) {
+    toast(`${k.name} doesn't have enough bank points.`);
+    return;
+  }
+  k.bank -= item.cost;
+  item.status = "approved";
+  save();
+  render();
+  toast(`Approved "${item.title}" for ${k.name}!`);
+}
+
+function rejectRedemption(kidKey, redId) {
+  const k = state.kids[kidKey];
+  const item = k.redemptions.find(x => x.id === redId);
+  if (!item || item.status !== "pending") return;
+  item.status = "rejected";
+  save();
+  render();
+  toast(`Declined "${item.title}".`);
+}
+
+function updateKidPin(kidKey) {
+  const id = kidKey === "kid" ? "setPinKid" : "setPinTeen";
+  const val = document.getElementById(id).value.trim();
+  if (val.length < 4) { toast("Use at least 4 characters."); return; }
+  state.kids[kidKey].pin = val;
+  save();
+  toast(`Updated ${state.kids[kidKey].name}'s passcode.`);
+}
+
+function updateParentPin() {
+  const val = document.getElementById("setPinParent").value.trim();
+  if (val.length < 4) { toast("Use at least 4 characters."); return; }
+  state.parentPin = val;
+  document.getElementById("setPinParent").value = "";
+  save();
+  toast("Parent PIN updated.");
+}
+
+function countPendingTotal() {
+  let total = 0;
+  for (const key of ["kid", "teen"]) {
+    const k = state.kids[key];
+    total += Object.values(k.tasks).filter(s => s === "pending").length;
+    total += k.redemptions.filter(r => r.status === "pending").length;
+  }
+  return total;
+}
+
+function renderTaskList(elId, items, kid) {
   document.getElementById(elId).innerHTML = items.map(item => {
-    const done = Boolean(s.done[item.id]);
+    const status = kid.tasks[item.id] || "none";
+    const badgeText = status === "approved" ? `✓ ${item.pts} pts` : status === "pending" ? `⏳ Pending` : `+${item.pts} pts`;
+    const ringText = status === "approved" ? "✓" : status === "pending" ? "⏳" : "";
     return `
-      <button type="button" class="item ${done ? "done" : ""}" aria-pressed="${done}" onclick="toggleTask('${item.id}', ${item.pts})">
-        <span class="check-ring" aria-hidden="true">✓</span>
+      <button type="button" class="item ${status}" ${status === "approved" ? "disabled" : ""}
+        onclick="submitTask('${item.id}', ${item.pts}, '${item.title.replace(/'/g, "\\'")}')">
+        <span class="check-ring" aria-hidden="true">${ringText}</span>
         <span class="item-body">
           <span class="time">${item.icon} ${item.time}</span>
           <span class="title">${item.title}</span>
         </span>
-        <span class="badge">${done ? "✓ " : "+"}${item.pts} pts</span>
+        <span class="badge">${badgeText}</span>
       </button>
     `;
   }).join("");
 }
 
 function render() {
-  const s = state[profile];
-  const meta = DATA[profile];
+  document.body.classList.remove("mode-kid", "mode-teen", "mode-parent");
+  if (view === "parent") document.body.classList.add("mode-parent");
+  else if (activeKid === "teen") document.body.classList.add("mode-teen");
+  else document.body.classList.add("mode-kid");
 
-  document.getElementById("modeOrb").textContent = meta.orb;
-  document.getElementById("boardTitle").textContent = `✦ ${s.name.toUpperCase()} — HABIT QUEST`;
-  document.getElementById("dateLabel").textContent = new Date().toLocaleDateString(undefined, {
-    weekday: "long", year: "numeric", month: "long", day: "numeric"
-  });
-  document.getElementById("tabKidName").textContent = state.kid.name;
-  document.getElementById("tabTeenName").textContent = state.teen.name;
-  document.getElementById("nameInput").value = s.name;
+  document.getElementById("pendingTotal").textContent = countPendingTotal();
+  document.getElementById("loginKidName").textContent = state.kids.kid.name;
+  document.getElementById("loginTeenName").textContent = state.kids.teen.name;
 
-  const today = getTodayPts();
-  const pct = Math.min(100, Math.round((today / 100) * 100));
-  const lvl = Math.floor(s.totalEarned / 150) + 1;
-  const schedDone = meta.schedule.filter(i => s.done[i.id]).length;
-  const habitDone = meta.habits.filter(i => s.done[i.id]).length;
+  document.getElementById("loginView").classList.toggle("hidden", view !== "login");
+  document.getElementById("kidView").classList.toggle("hidden", view !== "kid");
+  document.getElementById("parentView").classList.toggle("hidden", view !== "parent");
 
-  document.getElementById("todayPts").textContent = today;
-  document.getElementById("bankPts").textContent = s.bank;
-  document.getElementById("streakDays").textContent = s.streak;
-  document.getElementById("levelLabel").textContent = `Lvl ${lvl}`;
-  document.getElementById("pctLabel").textContent = `${pct}%`;
-  document.getElementById("barFill").style.width = `${pct}%`;
-  document.getElementById("schedCount").textContent = `${schedDone}/${meta.schedule.length}`;
-  document.getElementById("habitCount").textContent = `${habitDone}/${meta.habits.length}`;
-  document.getElementById("bankChip").textContent = `${s.bank} pts available`;
-
-  const pill = document.getElementById("streakPill");
-  if (today >= 60) {
-    pill.textContent = "🔥 Streak Qualified (60+ pts)";
-    pill.classList.add("qualified");
-  } else {
-    pill.textContent = `${60 - today} pts to streak`;
-    pill.classList.remove("qualified");
+  if (view === "login") {
+    document.getElementById("modeOrb").textContent = "🌟";
+    document.getElementById("headerTitle").textContent = "✦ HABIT QUEST";
+    document.getElementById("headerSub").textContent = "Pick a kid login or unlock Parent Approvals";
+    return;
   }
 
-  renderList("scheduleList", meta.schedule);
-  renderList("habitList", meta.habits);
+  if (view === "kid" && activeKid) {
+    const tpl = TEMPLATES[activeKid];
+    const k = state.kids[activeKid];
+    const { approved, pending } = getTaskTotals(activeKid);
+    const pendingReds = k.redemptions.filter(r => r.status === "pending").reduce((s, r) => s + r.cost, 0);
+    const availableBank = Math.max(0, k.bank - pendingReds);
+    const pct = Math.min(100, Math.round((approved / 100) * 100));
 
-  document.getElementById("rewardList").innerHTML = REWARDS.map(r => `
-    <div class="reward">
-      <div>
-        <span class="reward-ico" aria-hidden="true">${r.icon}</span>
-        <strong>${r.title}</strong>
-        <div style="font-size:0.84rem;color:var(--muted);margin-top:4px;">${r.desc}</div>
+    document.getElementById("modeOrb").textContent = tpl.orb;
+    document.getElementById("headerTitle").textContent = `✦ ${k.name.toUpperCase()} — QUEST TRACK`;
+    document.getElementById("headerSub").textContent = new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+    document.getElementById("kidNameInput").value = k.name;
+
+    document.getElementById("todayPts").textContent = approved;
+    document.getElementById("pendingPts").textContent = pending;
+    document.getElementById("bankPts").textContent = k.bank;
+    document.getElementById("streakDays").textContent = k.streak;
+    document.getElementById("pctLabel").textContent = `${pct}%`;
+    document.getElementById("barFill").style.width = `${pct}%`;
+    document.getElementById("bankChip").textContent = `${availableBank} pts available`;
+
+    const sDone = tpl.schedule.filter(i => k.tasks[i.id] === "approved").length;
+    const hDone = tpl.habits.filter(i => k.tasks[i.id] === "approved").length;
+    document.getElementById("schedChip").textContent = `${sDone}/${tpl.schedule.length} approved`;
+    document.getElementById("habitChip").textContent = `${hDone}/${tpl.habits.length} approved`;
+
+    renderTaskList("scheduleList", tpl.schedule, k);
+    renderTaskList("habitList", tpl.habits, k);
+
+    document.getElementById("rewardList").innerHTML = REWARDS.map(r => `
+      <div class="reward">
+        <div>
+          <strong style="font-size:1.1rem;">${r.icon} ${r.title}</strong>
+          <div style="font-size:0.84rem;color:var(--muted);margin-top:4px;">Cost: ${r.cost} pts</div>
+        </div>
+        <button type="button" class="btn" ${availableBank < r.cost ? "disabled" : ""} onclick="requestReward('${r.id}')">
+          Request (${r.cost} pts)
+        </button>
       </div>
-      <button type="button" class="btn" ${s.bank < r.cost ? "disabled" : ""} onclick="redeem('${r.id}')">
-        Redeem (${r.cost} pts)
-      </button>
-    </div>
-  `).join("");
+    `).join("");
 
-  document.getElementById("dayHistName").textContent = s.name;
-  document.getElementById("redHistName").textContent = s.name;
+    document.getElementById("kidDayHistory").innerHTML = k.dayHistory.length
+      ? k.dayHistory.map(d => `<li class="history-row"><span><strong>${d.date}</strong> · ${d.pts} pts</span><span class="chip">${d.streakMet ? "🔥 Streak" : "No streak"}</span></li>`).join("")
+      : `<li class="history-row"><span style="color:var(--muted);">No closed days yet.</span></li>`;
 
-  const dayHistEl = document.getElementById("dayHistoryList");
-  dayHistEl.innerHTML = s.dayHistory.length
-    ? s.dayHistory.map(d => `
-        <li class="history-row">
-          <span><strong>${d.date}</strong> · ${d.pts} pts</span>
-          <span class="${d.streakMet ? "tag-pass" : "tag-miss"}">${d.streakMet ? "🔥 Streak" : "No streak"}</span>
-        </li>
-      `).join("")
-    : `<li class="history-row"><span style="color:var(--muted);">No closed days yet.</span></li>`;
+    document.getElementById("kidRedemptionHistory").innerHTML = k.redemptions.length
+      ? k.redemptions.slice(0, 8).map(r => `<li class="history-row"><span>${r.date}: ${r.title}</span><span class="chip ${r.status === "pending" ? "warn" : ""}">${r.status}</span></li>`).join("")
+      : `<li class="history-row"><span style="color:var(--muted);">No reward requests yet.</span></li>`;
+    return;
+  }
 
-  const redHistEl = document.getElementById("redemptionList");
-  redHistEl.innerHTML = s.history.length
-    ? s.history.map(h => `
-        <li class="history-row">
-          <span><strong>${h.date}</strong>: ${h.title}</span>
-          <span class="tag-miss">-${h.cost} pts</span>
-        </li>
-      `).join("")
-    : `<li class="history-row"><span style="color:var(--muted);">No rewards redeemed yet.</span></li>`;
+  if (view === "parent") {
+    document.getElementById("modeOrb").textContent = "🛡️";
+    document.getElementById("headerTitle").textContent = "✦ PARENT APPROVAL CONSOLE";
+    document.getElementById("headerSub").textContent = "Review quest submissions & reward requests for both kids";
+
+    const cards = [];
+    for (const key of ["kid", "teen"]) {
+      const k = state.kids[key];
+      const allTasks = [...TEMPLATES[key].schedule, ...TEMPLATES[key].habits];
+      for (const t of allTasks) {
+        if (k.tasks[t.id] === "pending") {
+          cards.push(`
+            <div class="queue-card">
+              <div>
+                <span class="chip warn">Quest</span>
+                <strong>${k.name}</strong> · ${t.icon} ${t.title} <span style="color:var(--muted);">(+${t.pts} pts)</span>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button class="btn btn-approve" type="button" onclick="approveTask('${key}','${t.id}',${t.pts})">Approve</button>
+                <button class="btn btn-reject" type="button" onclick="rejectTask('${key}','${t.id}')">Reject</button>
+              </div>
+            </div>
+          `);
+        }
+      }
+      for (const r of k.redemptions) {
+        if (r.status === "pending") {
+          cards.push(`
+            <div class="queue-card">
+              <div>
+                <span class="chip">Reward</span>
+                <strong>${k.name}</strong> · ${r.title} <span style="color:var(--muted);">(-${r.cost} pts · Bank: ${k.bank})</span>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button class="btn btn-approve" type="button" onclick="approveRedemption('${key}','${r.id}')">Approve</button>
+                <button class="btn btn-reject" type="button" onclick="rejectRedemption('${key}','${r.id}')">Decline</button>
+              </div>
+            </div>
+          `);
+        }
+      }
+    }
+
+    document.getElementById("approvalQueue").innerHTML = cards.length
+      ? cards.join("")
+      : `<div class="queue-card"><span style="color:var(--muted);">All caught up! No pending submissions.</span></div>`;
+
+    document.getElementById("setPinKid").value = state.kids.kid.pin;
+    document.getElementById("setPinTeen").value = state.kids.teen.pin;
+  }
 }
 
 render();
