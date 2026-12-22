@@ -1,12 +1,3 @@
-Here is the complete, fixed `index.html`. Every issue from the critique is resolved:
-
-* **Syntax & closing tags:** Removed the stray text, restored all template-literal backticks, and closed `</script>`, `</body>`, and `</html>`.
-* **Apostrophe bug:** `redeem()` now takes only the reward `id` and looks up the title/cost in `REWARDS`.
-* **Point-farming & uncheck exploits:** Added a daily date check (`lastDate`) so **Start New Day** only works once per calendar day (and automatically resets/updates streaks when opened on a new day), plus a check preventing kids from unchecking a task if their bank balance would go negative from already-spent points.
-* **Confirmation prompts & history:** Added `confirm()` prompts for **Start New Day** and reward redemptions, plus a recent **Redemption Log** so you can see what was redeemed and when.
-* **UI, accessibility & print styling:** Quest rows are now keyboard-accessible `<button>` elements, the **60-pt streak threshold** is clearly shown under the progress bar, `localStorage` is wrapped in `try/catch`, and `@media print` hides interactive controls when printing.
-
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -15,153 +6,297 @@ Here is the complete, fixed `index.html`. Every issue from the critique is resol
 <title>Habit Quest — Daily Schedule & Reward Bank</title>
 <style>
   :root {
-    --bg: #f6f3ee;
+    --bg: #eef2f7;
     --card: #ffffff;
-    --sage: #8fa189;
-    --sage-dark: #5f7159;
-    --taupe: #c9beb5;
-    --ink: #2b2b28;
-    --muted: #6e6c65;
-    --gold: #d99b26;
-    --accent: #3d5a45;
-    --border: #dcd6cc;
+    --ink: #0f172a;
+    --muted: #526071;
+    --border: #cbd5e1;
+    --primary: #0f766e;
+    --primary-soft: #ccfbf1;
+    --accent: #f97316;
+    --accent-soft: #ffedd5;
+    --gold: #eab308;
+    --success: #059669;
+    --header-bg: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
   }
-  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-  body { margin: 0; background: var(--bg); color: var(--ink); padding: 16px; }
-  .wrap { max-width: 900px; margin: 0 auto; }
+
+  body.mode-teen {
+    --bg: #f3f0ff;
+    --primary: #4f46e5;
+    --primary-soft: #e0e7ff;
+    --accent: #ec4899;
+    --accent-soft: #fce7f3;
+    --header-bg: linear-gradient(135deg, #1e1b4b 0%, #4338ca 100%);
+  }
+
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--ink); padding: 16px; transition: background 0.25s ease; }
+  .wrap { max-width: 960px; margin: 0 auto; }
+
   header {
-    background: var(--card); border: 2px solid var(--border); border-radius: 16px;
-    padding: 18px 20px; display: flex; flex-wrap: wrap; gap: 14px;
-    align-items: center; justify-content: space-between; margin-bottom: 16px;
+    background: var(--header-bg);
+    color: #fff;
+    border-radius: 20px;
+    padding: 20px 22px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.14);
   }
-  h1 { margin: 0; font-size: 1.4rem; letter-spacing: 0.5px; }
-  .subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
-  .tabs { display: flex; gap: 8px; }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .mode-orb {
+    width: 52px; height: 52px; border-radius: 16px;
+    display: grid; place-items: center; font-size: 1.7rem;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+  }
+  h1 { margin: 0; font-size: 1.45rem; letter-spacing: 0.4px; }
+  .subtitle { color: rgba(255, 255, 255, 0.82); font-size: 0.9rem; margin-top: 3px; }
+
+  .controls-right { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .tabs { display: flex; gap: 8px; background: rgba(255,255,255,0.12); padding: 5px; border-radius: 999px; }
   .tab {
-    border: 2px solid var(--sage); background: transparent; color: var(--ink);
+    border: none; background: transparent; color: #fff;
     padding: 8px 14px; border-radius: 999px; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px; font-size: 0.9rem;
   }
-  .tab.active { background: var(--sage); color: #fff; }
+  .tab.active { background: #fff; color: var(--ink); box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+
+  .name-edit {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,0.14); padding: 6px 10px; border-radius: 12px;
+  }
+  .name-edit input {
+    width: 115px; border: none; border-radius: 8px; padding: 5px 8px;
+    font-weight: 700; color: var(--ink); background: #fff; font-size: 0.85rem;
+  }
+
   .stats {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
     gap: 12px; margin-bottom: 16px;
   }
   .stat {
-    background: var(--card); border: 2px solid var(--border); border-radius: 14px;
-    padding: 12px 16px; text-align: center;
+    background: var(--card); border: 2px solid var(--border); border-radius: 16px;
+    padding: 14px 16px; display: flex; align-items: center; gap: 12px;
   }
-  .stat .num { font-size: 1.6rem; font-weight: 800; color: var(--accent); }
-  .stat .lbl { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .stat-ico {
+    width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center;
+    font-size: 1.3rem; background: var(--primary-soft); flex-shrink: 0;
+  }
+  .stat:nth-child(2) .stat-ico { background: var(--accent-soft); }
+  .stat:nth-child(3) .stat-ico { background: #fef9c3; }
+  .stat:nth-child(4) .stat-ico { background: #ede9fe; }
+  .stat .num { font-size: 1.5rem; font-weight: 800; color: var(--ink); line-height: 1.1; }
+  .stat .lbl { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; }
+
   .progress-wrap {
-    background: var(--card); border: 2px solid var(--border); border-radius: 14px;
-    padding: 12px 16px; margin-bottom: 16px;
+    background: var(--card); border: 2px solid var(--border); border-radius: 16px;
+    padding: 14px 18px; margin-bottom: 16px;
   }
-  .progress-note { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
-  .bar-bg { height: 14px; background: #e8e3da; border-radius: 999px; overflow: hidden; margin-top: 8px; }
-  .bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--sage), var(--gold)); transition: width 0.25s; }
+  .progress-top { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 0.95rem; }
+  .streak-pill {
+    padding: 3px 10px; border-radius: 999px; font-size: 0.78rem;
+    background: #f1f5f9; color: var(--muted); border: 1px solid var(--border);
+  }
+  .streak-pill.qualified { background: #dcfce7; color: #166534; border-color: #86efac; }
+  .bar-bg { height: 16px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 10px; position: relative; }
+  .bar-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--primary), var(--accent), var(--gold));
+    transition: width 0.25s ease;
+  }
+  .progress-note { font-size: 0.82rem; color: var(--muted); margin-top: 8px; }
+
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  @media (max-width: 740px) { .grid { grid-template-columns: 1fr; } }
+  @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
+
   .panel {
-    background: var(--card); border: 2px solid var(--border); border-radius: 16px; padding: 16px;
+    background: var(--card); border: 2px solid var(--border); border-radius: 18px; padding: 18px;
   }
-  .panel h2 { margin: 0 0 12px; font-size: 1.05rem; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+  .panel h2 {
+    margin: 0 0 14px; font-size: 1.08rem; border-bottom: 2px solid #f1f5f9;
+    padding-bottom: 10px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .count-chip {
+    font-size: 0.78rem; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+    background: var(--primary-soft); color: var(--primary);
+  }
+
   .item {
     width: 100%; text-align: left; color: var(--ink);
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 10px; border: 1.5px solid var(--border); border-radius: 12px;
-    margin-bottom: 8px; cursor: pointer; transition: 0.15s; background: #fcfbf9;
-    font-size: 0.95rem;
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 12px; border: 2px solid #e2e8f0; border-radius: 14px;
+    margin-bottom: 9px; cursor: pointer; transition: 0.15s ease; background: #f8fafc;
+    font-size: 0.94rem;
   }
-  .item:hover, .item:focus-visible { border-color: var(--sage); outline: 2px solid transparent; }
-  .item.done { background: #eef3ec; border-color: var(--sage); }
-  .item.done .title { text-decoration: line-through; color: var(--muted); }
-  .time { font-size: 0.78rem; font-weight: 700; color: var(--sage-dark); display: block; }
+  .item:hover, .item:focus-visible { border-color: var(--primary); transform: translateY(-1px); outline: none; }
+  .check-ring {
+    width: 26px; height: 26px; border-radius: 999px; border: 2px solid #94a3b8;
+    display: grid; place-items: center; flex-shrink: 0; font-weight: 900; font-size: 0.85rem;
+    background: #fff; color: transparent;
+  }
+  .item-body { flex: 1; min-width: 0; }
+  .time { font-size: 0.76rem; font-weight: 800; color: var(--primary); display: block; }
+  .title { font-weight: 600; }
+  .item.done { background: #ecfdf5; border-color: #6ee7b7; }
+  .item.done .check-ring { background: var(--success); border-color: var(--success); color: #fff; }
+  .item.done .title { text-decoration: line-through; color: #475569; }
   .badge {
-    background: var(--sage); color: #fff; font-weight: 800; font-size: 0.82rem;
-    padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+    background: var(--primary); color: #fff; font-weight: 800; font-size: 0.8rem;
+    padding: 5px 10px; border-radius: 999px; white-space: nowrap;
   }
+  .item.done .badge { background: var(--success); }
+
   .rewards { margin-top: 16px; }
-  .reward-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+  .reward-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 12px; }
   .reward {
-    border: 1.5px solid var(--border); border-radius: 12px; padding: 12px;
-    display: flex; flex-direction: column; justify-content: space-between; gap: 10px; background: #fcfbf9;
+    border: 2px solid #e2e8f0; border-radius: 14px; padding: 14px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 12px; background: #f8fafc;
   }
-  .log-box {
-    margin-top: 14px; border-top: 1px solid var(--border); padding-top: 10px;
-    font-size: 0.85rem; color: var(--muted);
+  .reward-ico { font-size: 1.4rem; margin-bottom: 4px; display: block; }
+
+  .history-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
+  @media (max-width: 780px) { .history-grid { grid-template-columns: 1fr; } }
+  .history-card {
+    border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 12px 14px; background: #f8fafc;
   }
-  .log-list { margin: 6px 0 0; padding-left: 18px; }
+  .history-card h3 { margin: 0 0 8px; font-size: 0.92rem; color: var(--ink); }
+  .history-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 0.85rem; }
+  .history-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 7px 10px;
+  }
+  .tag-pass { background: #dcfce7; color: #166534; font-weight: 700; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; }
+  .tag-miss { background: #f1f5f9; color: #475569; font-weight: 700; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; }
+
   .btn {
-    border: none; border-radius: 10px; padding: 8px 12px; font-weight: 700; cursor: pointer;
-    background: var(--accent); color: #fff;
+    border: none; border-radius: 11px; padding: 9px 13px; font-weight: 700; cursor: pointer;
+    background: var(--accent); color: #fff; font-size: 0.88rem;
   }
-  .btn:disabled { background: #ccc6bc; cursor: not-allowed; }
-  .btn-secondary { background: #e8e3da; color: var(--ink); }
-  .footer-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; justify-content: flex-end; }
+  .btn:hover:not(:disabled) { filter: brightness(0.95); }
+  .btn:disabled { background: #cbd5e1; color: #64748b; cursor: not-allowed; }
+  .btn-secondary { background: #e2e8f0; color: var(--ink); }
+  .footer-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; justify-content: space-between; align-items: center; }
+  .action-group { display: flex; flex-wrap: wrap; gap: 8px; }
+
   .toast {
     position: fixed; bottom: 18px; right: 18px; background: var(--ink); color: #fff;
-    padding: 10px 16px; border-radius: 12px; font-weight: 600; opacity: 0; pointer-events: none; transition: 0.25s;
+    padding: 11px 16px; border-radius: 14px; font-weight: 700; opacity: 0;
+    pointer-events: none; transition: opacity 0.25s ease; box-shadow: 0 8px 20px rgba(0,0,0,0.2);
   }
   .toast.show { opacity: 1; }
 
   @media print {
     body { background: #fff; padding: 0; }
-    .tabs, .footer-actions, .rewards, .toast { display: none !important; }
-    header, .stat, .progress-wrap, .panel { border-color: #bbb; break-inside: avoid; }
+    .controls-right, .footer-actions, .rewards, .toast { display: none !important; }
+    header { background: #fff; color: #000; border: 2px solid #000; box-shadow: none; }
+    .subtitle { color: #333; }
+    .stat, .progress-wrap, .panel { border-color: #999; break-inside: avoid; }
     .grid { grid-template-columns: 1fr 1fr; }
   }
 </style>
 </head>
-<body>
+<body class="mode-kid">
 <div class="wrap">
   <header>
-    <div>
-      <h1>✦ HABIT QUEST</h1>
-      <div class="subtitle" id="dateLabel"></div>
+    <div class="brand">
+      <div class="mode-orb" id="modeOrb" aria-hidden="true">☀️</div>
+      <div>
+        <h1 id="boardTitle">✦ HABIT QUEST</h1>
+        <div class="subtitle" id="dateLabel"></div>
+      </div>
     </div>
-    <div class="tabs" role="tablist" aria-label="Player Mode">
-      <button class="tab active" id="tabKid" type="button" onclick="switchProfile('kid')">8-Year-Old Mode</button>
-      <button class="tab" id="tabTeen" type="button" onclick="switchProfile('teen')">Teenager Mode</button>
+    <div class="controls-right">
+      <div class="tabs" role="tablist" aria-label="Switch Kid Profile">
+        <button class="tab active" id="tabKid" type="button" onclick="switchProfile('kid')">☀️ <span id="tabKidName">Leo (8-Yr)</span></button>
+        <button class="tab" id="tabTeen" type="button" onclick="switchProfile('teen')">🌙 <span id="tabTeenName">Maya (Teen)</span></button>
+      </div>
+      <label class="name-edit" title="Customize active kid's display name">
+        <span style="font-size:0.78rem;font-weight:700;">Name:</span>
+        <input id="nameInput" type="text" maxlength="16" onchange="renameProfile(this.value)" aria-label="Active kid name" />
+      </label>
     </div>
   </header>
 
   <div class="stats">
-    <div class="stat"><div class="num" id="todayPts">0</div><div class="lbl">Earned Today</div></div>
-    <div class="stat"><div class="num" id="bankPts">0</div><div class="lbl">Reward Bank</div></div>
-    <div class="stat"><div class="num" id="streakDays">0</div><div class="lbl">Day Streak</div></div>
-    <div class="stat"><div class="num" id="levelLabel">Lvl 1</div><div class="lbl">Quest Rank</div></div>
+    <div class="stat">
+      <div class="stat-ico">⚡</div>
+      <div><div class="num" id="todayPts">0</div><div class="lbl">Earned Today</div></div>
+    </div>
+    <div class="stat">
+      <div class="stat-ico">🏦</div>
+      <div><div class="num" id="bankPts">0</div><div class="lbl">Reward Bank</div></div>
+    </div>
+    <div class="stat">
+      <div class="stat-ico">🔥</div>
+      <div><div class="num" id="streakDays">0</div><div class="lbl">Day Streak</div></div>
+    </div>
+    <div class="stat">
+      <div class="stat-ico">🛡️</div>
+      <div><div class="num" id="levelLabel">Lvl 1</div><div class="lbl">Quest Rank</div></div>
+    </div>
   </div>
 
   <div class="progress-wrap">
-    <div style="display:flex;justify-content:space-between;font-weight:700;font-size:0.9rem;">
+    <div class="progress-top">
       <span>Daily Goal Progress (100 pts)</span>
-      <span id="pctLabel">0%</span>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="streak-pill" id="streakPill">Need 60 pts for streak</span>
+        <span id="pctLabel">0%</span>
+      </div>
     </div>
     <div class="bar-bg"><div class="bar-fill" id="barFill"></div></div>
-    <div class="progress-note">Earn at least <strong>60 pts</strong> in a day to build your streak when moving to a new day.</div>
+    <div class="progress-note" id="progressNote">Complete quests to fill the bar. Each kid keeps an independent bank, streak, and history.</div>
   </div>
 
   <div class="grid">
     <div class="panel">
-      <h2>1. Daily Time-Slot Quests</h2>
+      <h2>
+        <span>1. Daily Time-Slot Quests</span>
+        <span class="count-chip" id="schedCount">0/8</span>
+      </h2>
       <div id="scheduleList"></div>
     </div>
     <div class="panel">
-      <h2>2. Self-Care &amp; Good Habits</h2>
+      <h2>
+        <span>2. Self-Care &amp; Good Habits</span>
+        <span class="count-chip" id="habitCount">0/9</span>
+      </h2>
       <div id="habitList"></div>
     </div>
   </div>
 
   <div class="panel rewards">
-    <h2>3. Reward Redemption Shop (Spend Bank Points)</h2>
+    <h2>
+      <span>3. Reward Redemption Shop</span>
+      <span class="count-chip" id="bankChip">0 pts available</span>
+    </h2>
     <div class="reward-grid" id="rewardList"></div>
-    <div class="log-box" id="logBox" style="display:none;">
-      <strong>Recent Redemptions:</strong>
-      <ul class="log-list" id="logList"></ul>
+
+    <div class="history-grid">
+      <div class="history-card">
+        <h3>📅 Separate Day History (<span id="dayHistName">Kid</span>)</h3>
+        <ul class="history-list" id="dayHistoryList"></ul>
+      </div>
+      <div class="history-card">
+        <h3>🎁 Redemption Log (<span id="redHistName">Kid</span>)</h3>
+        <ul class="history-list" id="redemptionList"></ul>
+      </div>
     </div>
+
     <div class="footer-actions">
-      <button class="btn btn-secondary" type="button" onclick="startNewDay()">Start New Day (Keep Bank)</button>
-      <button class="btn btn-secondary" type="button" onclick="window.print()">Print Today's Sheet</button>
+      <div class="action-group">
+        <button class="btn btn-secondary" type="button" onclick="exportBackup()">Export Backup (.json)</button>
+        <button class="btn btn-secondary" type="button" onclick="document.getElementById('importFile').click()">Import Backup</button>
+        <input id="importFile" type="file" accept="application/json" style="display:none" onchange="importBackup(event)" />
+      </div>
+      <div class="action-group">
+        <button class="btn btn-secondary" type="button" onclick="startNewDay()">Start New Day (Keep Bank)</button>
+        <button class="btn btn-secondary" type="button" onclick="window.print()">Print Today's Sheet</button>
+      </div>
     </div>
   </div>
 </div>
@@ -169,63 +304,67 @@ Here is the complete, fixed `index.html`. Every issue from the critique is resol
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-const STORAGE_KEY = "habitQuestV2";
+const STORAGE_KEY = "habitQuestV3";
 
 const DATA = {
   kid: {
+    defaultName: "Leo (8-Yr)",
+    orb: "☀️",
     schedule: [
-      { id: "ks1", time: "7:00 AM", title: "Wake up & make bed", pts: 5 },
-      { id: "ks2", time: "7:30 AM", title: "Healthy breakfast & brush teeth", pts: 5 },
-      { id: "ks3", time: "8:00 AM – 3:00 PM", title: "School & daytime focus", pts: 10 },
-      { id: "ks4", time: "3:30 PM", title: "Healthy snack & 1 glass of water", pts: 5 },
-      { id: "ks5", time: "4:00 PM", title: "Homework / 20 min reading", pts: 10 },
-      { id: "ks6", time: "5:00 PM", title: "Outdoor play / physical activity", pts: 5 },
-      { id: "ks7", time: "6:00 PM", title: "Dinner & help clear table", pts: 5 },
-      { id: "ks8", time: "8:00 PM", title: "Tech detox (screens off) & shower", pts: 5 }
+      { id: "ks1", icon: "🛏️", time: "7:00 AM", title: "Wake up & make bed", pts: 5 },
+      { id: "ks2", icon: "🪥", time: "7:30 AM", title: "Healthy breakfast & brush teeth", pts: 5 },
+      { id: "ks3", icon: "🎒", time: "8:00 AM – 3:00 PM", title: "School & daytime focus", pts: 10 },
+      { id: "ks4", icon: "🍎", time: "3:30 PM", title: "Healthy snack & 1 glass of water", pts: 5 },
+      { id: "ks5", icon: "📘", time: "4:00 PM", title: "Homework / 20 min reading", pts: 10 },
+      { id: "ks6", icon: "⚽", time: "5:00 PM", title: "Outdoor play / physical activity", pts: 5 },
+      { id: "ks7", icon: "🍽️", time: "6:00 PM", title: "Dinner & help clear table", pts: 5 },
+      { id: "ks8", icon: "🚿", time: "8:00 PM", title: "Tech detox (screens off) & shower", pts: 5 }
     ],
     habits: [
-      { id: "kh1", time: "Hydration", title: "Finish 4 cups/bottles of water", pts: 5 },
-      { id: "kh2", time: "Reading Time", title: "Read a book for 20 minutes", pts: 10 },
-      { id: "kh3", time: "Gratitude", title: "Name 2 things that made me happy", pts: 5 },
-      { id: "kh4", time: "Mindfulness", title: "5 min calm breathing / quiet time", pts: 5 },
-      { id: "kh5", time: "Helping Out", title: "Clean up toys / feed or play with pet", pts: 10 },
-      { id: "kh6", time: "Kindness", title: "Share or play nicely with sibling", pts: 5 },
-      { id: "kh7", time: "Skill / Creativity", title: "Practice instrument, drawing, or sport", pts: 10 },
-      { id: "kh8", time: "Daily Planning", title: "Pack backpack & lay out clothes", pts: 10 },
-      { id: "kh9", time: "Adequate Sleep", title: "Lights out on time (9–10 hrs sleep)", pts: 10 }
+      { id: "kh1", icon: "💧", time: "Hydration", title: "Finish 4 cups/bottles of water", pts: 5 },
+      { id: "kh2", icon: "📚", time: "Reading Time", title: "Read a book for 20 minutes", pts: 10 },
+      { id: "kh3", icon: "💛", time: "Gratitude", title: "Name 2 things that made me happy", pts: 5 },
+      { id: "kh4", icon: "🧘", time: "Mindfulness", title: "5 min calm breathing / quiet time", pts: 5 },
+      { id: "kh5", icon: "🐾", time: "Helping Out", title: "Clean up toys / feed or play with pet", pts: 10 },
+      { id: "kh6", icon: "🤝", time: "Kindness", title: "Share or play nicely with sibling", pts: 5 },
+      { id: "kh7", icon: "🎨", time: "Skill / Creativity", title: "Practice instrument, drawing, or sport", pts: 10 },
+      { id: "kh8", icon: "🗂️", time: "Daily Planning", title: "Pack backpack & lay out clothes", pts: 10 },
+      { id: "kh9", icon: "😴", time: "Adequate Sleep", title: "Lights out on time (9–10 hrs sleep)", pts: 10 }
     ]
   },
   teen: {
+    defaultName: "Maya (Teen)",
+    orb: "🌙",
     schedule: [
-      { id: "ts1", time: "7:00 AM", title: "Wake up on time (no snooze)", pts: 5 },
-      { id: "ts2", time: "7:30 AM", title: "Healthy breakfast & water", pts: 5 },
-      { id: "ts3", time: "8:00 AM – 3:00 PM", title: "School / classes & focus", pts: 10 },
-      { id: "ts4", time: "3:30 PM", title: "Post-school snack & hydration", pts: 5 },
-      { id: "ts5", time: "4:00 PM", title: "Homework / study block (45 min)", pts: 10 },
-      { id: "ts6", time: "5:00 PM", title: "Workout / walk / sport (30 min)", pts: 5 },
-      { id: "ts7", time: "6:00 PM", title: "Dinner & quick tidy / chore", pts: 5 },
-      { id: "ts8", time: "8:00 PM", title: "Tech detox before bed & hygiene", pts: 5 }
+      { id: "ts1", icon: "⏰", time: "7:00 AM", title: "Wake up on time (no snooze)", pts: 5 },
+      { id: "ts2", icon: "🥣", time: "7:30 AM", title: "Healthy breakfast & water", pts: 5 },
+      { id: "ts3", icon: "🏫", time: "8:00 AM – 3:00 PM", title: "School / classes & focus", pts: 10 },
+      { id: "ts4", icon: "🥤", time: "3:30 PM", title: "Post-school snack & hydration", pts: 5 },
+      { id: "ts5", icon: "✍️", time: "4:00 PM", title: "Homework / study block (45 min)", pts: 10 },
+      { id: "ts6", icon: "🏃", time: "5:00 PM", title: "Workout / walk / sport (30 min)", pts: 5 },
+      { id: "ts7", icon: "🍲", time: "6:00 PM", title: "Dinner & quick tidy / chore", pts: 5 },
+      { id: "ts8", icon: "📴", time: "8:00 PM", title: "Tech detox before bed & hygiene", pts: 5 }
     ],
     habits: [
-      { id: "th1", time: "Hydration", title: "Finish full water bottle (6–8 cups)", pts: 5 },
-      { id: "th2", time: "Reading Time", title: "Read for 20+ minutes (non-school)", pts: 10 },
-      { id: "th3", time: "Gratitude", title: "Write 3 gratitude notes / journal", pts: 5 },
-      { id: "th4", time: "Mindfulness", title: "5–10 min meditation or stretching", pts: 5 },
-      { id: "th5", time: "Responsibility", title: "Clean room / help with house chore", pts: 10 },
-      { id: "th6", time: "Social Connection", title: "Device-free family/friend chat", pts: 5 },
-      { id: "th7", time: "Skill Development", title: "Practice a hobby, coding, or skill", pts: 10 },
-      { id: "th8", time: "Time Management", title: "Plan tomorrow's tasks", pts: 10 },
-      { id: "th9", time: "Adequate Sleep", title: "Phone out of bed & 8+ hrs sleep", pts: 10 }
+      { id: "th1", icon: "💧", time: "Hydration", title: "Finish full water bottle (6–8 cups)", pts: 5 },
+      { id: "th2", icon: "📖", time: "Reading Time", title: "Read for 20+ minutes (non-school)", pts: 10 },
+      { id: "th3", icon: "📓", time: "Gratitude", title: "Write 3 gratitude notes / journal", pts: 5 },
+      { id: "th4", icon: "🌿", time: "Mindfulness", title: "5–10 min meditation or stretching", pts: 5 },
+      { id: "th5", icon: "🧹", time: "Responsibility", title: "Clean room / help with house chore", pts: 10 },
+      { id: "th6", icon: "💬", time: "Social Connection", title: "Device-free family/friend chat", pts: 5 },
+      { id: "th7", icon: "💻", time: "Skill Development", title: "Practice a hobby, coding, or skill", pts: 10 },
+      { id: "th8", icon: "🗓️", time: "Time Management", title: "Plan tomorrow's tasks", pts: 10 },
+      { id: "th9", icon: "🛌", time: "Adequate Sleep", title: "Phone out of bed & 8+ hrs sleep", pts: 10 }
     ]
   }
 };
 
 const REWARDS = [
-  { id: "r1", title: "30 Min Extra Screen Time", desc: "Video games, TV, or phone time", cost: 30 },
-  { id: "r2", title: "Pick Tonight's Treat", desc: "Choose family dessert, snack, or dinner", cost: 50 },
-  { id: "r3", title: "1 Hr Weekend Screen / Stay Up Late", desc: "1 hr screen time OR +30 min bedtime", cost: 75 },
-  { id: "r4", title: "Movie Pick or Chore Pass", desc: "Pick weekend movie OR skip 1 small chore", cost: 150 },
-  { id: "r5", title: "$10 Gift Card / Special Outing", desc: "Toy, book, game credit, or outing", cost: 300 }
+  { id: "r1", icon: "🎮", title: "30 Min Extra Screen Time", desc: "Video games, TV, or phone time", cost: 30 },
+  { id: "r2", icon: "🍨", title: "Pick Tonight's Treat", desc: "Choose family dessert, snack, or dinner", cost: 50 },
+  { id: "r3", icon: "🦉", title: "1 Hr Weekend Screen / Stay Up Late", desc: "1 hr screen time OR +30 min bedtime", cost: 75 },
+  { id: "r4", icon: "🎬", title: "Movie Pick or Chore Pass", desc: "Pick weekend movie OR skip 1 small chore", cost: 150 },
+  { id: "r5", icon: "🎟️", title: "$10 Gift Card / Special Outing", desc: "Toy, book, game credit, or outing", cost: 300 }
 ];
 
 function getTodayKey() {
@@ -233,23 +372,32 @@ function getTodayKey() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-function defaultProfile() {
-  return { done: {}, bank: 0, streak: 0, totalEarned: 0, lastDate: getTodayKey(), history: [] };
+function defaultProfile(key) {
+  return {
+    name: DATA[key].defaultName,
+    done: {},
+    bank: 0,
+    streak: 0,
+    totalEarned: 0,
+    lastDate: getTodayKey(),
+    history: [],
+    dayHistory: []
+  };
 }
 
 function loadState() {
   try {
     const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
     if (raw && raw.kid && raw.teen) {
-      ["kid", "teen"].forEach(k => {
-        raw[k] = { ...defaultProfile(), ...raw[k] };
-      });
-      return raw;
+      return {
+        kid: { ...defaultProfile("kid"), ...raw.kid },
+        teen: { ...defaultProfile("teen"), ...raw.teen }
+      };
     }
   } catch (e) {
-    console.warn("Could not read saved progress; starting fresh.", e);
+    console.warn("Could not read saved progress.", e);
   }
-  return { kid: defaultProfile(), teen: defaultProfile() };
+  return { kid: defaultProfile("kid"), teen: defaultProfile("teen") };
 }
 
 let profile = "kid";
@@ -274,9 +422,19 @@ function toast(msg) {
 
 function switchProfile(p) {
   profile = p;
+  document.body.classList.toggle("mode-kid", p === "kid");
+  document.body.classList.toggle("mode-teen", p === "teen");
   document.getElementById("tabKid").classList.toggle("active", p === "kid");
   document.getElementById("tabTeen").classList.toggle("active", p === "teen");
   render();
+}
+
+function renameProfile(val) {
+  const clean = val.trim();
+  state[profile].name = clean || DATA[profile].defaultName;
+  save();
+  render();
+  toast(`Updated name to ${state[profile].name}`);
 }
 
 function toggleTask(id, pts) {
@@ -293,7 +451,7 @@ function toggleTask(id, pts) {
     s.done[id] = true;
     s.bank += pts;
     s.totalEarned += pts;
-    toast(`+${pts} points added!`);
+    toast(`+${pts} pts for ${s.name}!`);
   }
   save();
   render();
@@ -304,8 +462,7 @@ function redeem(rewardId) {
   if (!reward) return;
   const s = state[profile];
   if (s.bank < reward.cost) return;
-
-  if (!confirm(`Redeem "${reward.title}" for ${reward.cost} points?`)) return;
+  if (!confirm(`Redeem "${reward.title}" (${reward.cost} pts) for ${s.name}?`)) return;
 
   s.bank -= reward.cost;
   s.history.unshift({
@@ -313,7 +470,7 @@ function redeem(rewardId) {
     cost: reward.cost,
     date: new Date().toLocaleDateString(undefined, { month: "short", day: "numeric" })
   });
-  s.history = s.history.slice(0, 5);
+  s.history = s.history.slice(0, 8);
   save();
   toast(`Redeemed: ${reward.title}!`);
   render();
@@ -328,27 +485,64 @@ function getTodayPts() {
 function startNewDay() {
   const s = state[profile];
   const todayKey = getTodayKey();
-
   if (s.lastDate === todayKey) {
-    toast("Already on today's sheet! Come back tomorrow to start a new day.");
+    toast(`Already on today's sheet for ${s.name}!`);
     return;
   }
 
   const todayPts = getTodayPts();
-  const msg = todayPts >= 60
-    ? `Start a new day? You earned ${todayPts} pts, so your streak will go up by 1 and your bank (${s.bank} pts) will be kept.`
-    : `Start a new day? You earned ${todayPts} pts (below 60 pts for a streak), and your bank (${s.bank} pts) will be kept.`;
-
+  const qualified = todayPts >= 60;
+  const msg = qualified
+    ? `Close ${s.lastDate} for ${s.name} with ${todayPts} pts (+1 streak) and start today?`
+    : `Close ${s.lastDate} for ${s.name} with ${todayPts} pts (no streak) and start today?`;
   if (!confirm(msg)) return;
 
-  if (todayPts >= 60) {
-    s.streak += 1;
-  }
+  s.dayHistory.unshift({
+    date: s.lastDate,
+    pts: todayPts,
+    streakMet: qualified
+  });
+  s.dayHistory = s.dayHistory.slice(0, 10);
+  if (qualified) s.streak += 1;
   s.done = {};
   s.lastDate = todayKey;
   save();
-  toast(todayPts >= 60 ? "New day started! Streak +1 🔥" : "New day started! Bank balance kept.");
+  toast(qualified ? `New day started! ${s.name} streak +1 🔥` : `New day started for ${s.name}.`);
   render();
+}
+
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `habit-quest-backup-${getTodayKey()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast("Backup exported!");
+}
+
+function importBackup(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      if (!parsed.kid || !parsed.teen) throw new Error("Invalid format");
+      state = {
+        kid: { ...defaultProfile("kid"), ...parsed.kid },
+        teen: { ...defaultProfile("teen"), ...parsed.teen }
+      };
+      save();
+      render();
+      toast("Backup restored for both kids!");
+    } catch {
+      toast("Could not import that file.");
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = "";
 }
 
 function renderList(elId, items) {
@@ -357,8 +551,9 @@ function renderList(elId, items) {
     const done = Boolean(s.done[item.id]);
     return `
       <button type="button" class="item ${done ? "done" : ""}" aria-pressed="${done}" onclick="toggleTask('${item.id}', ${item.pts})">
-        <span>
-          <span class="time">${item.time}</span>
+        <span class="check-ring" aria-hidden="true">✓</span>
+        <span class="item-body">
+          <span class="time">${item.icon} ${item.time}</span>
           <span class="title">${item.title}</span>
         </span>
         <span class="badge">${done ? "✓ " : "+"}${item.pts} pts</span>
@@ -368,14 +563,23 @@ function renderList(elId, items) {
 }
 
 function render() {
+  const s = state[profile];
+  const meta = DATA[profile];
+
+  document.getElementById("modeOrb").textContent = meta.orb;
+  document.getElementById("boardTitle").textContent = `✦ ${s.name.toUpperCase()} — HABIT QUEST`;
   document.getElementById("dateLabel").textContent = new Date().toLocaleDateString(undefined, {
     weekday: "long", year: "numeric", month: "long", day: "numeric"
   });
+  document.getElementById("tabKidName").textContent = state.kid.name;
+  document.getElementById("tabTeenName").textContent = state.teen.name;
+  document.getElementById("nameInput").value = s.name;
 
-  const s = state[profile];
   const today = getTodayPts();
   const pct = Math.min(100, Math.round((today / 100) * 100));
   const lvl = Math.floor(s.totalEarned / 150) + 1;
+  const schedDone = meta.schedule.filter(i => s.done[i.id]).length;
+  const habitDone = meta.habits.filter(i => s.done[i.id]).length;
 
   document.getElementById("todayPts").textContent = today;
   document.getElementById("bankPts").textContent = s.bank;
@@ -383,13 +587,26 @@ function render() {
   document.getElementById("levelLabel").textContent = `Lvl ${lvl}`;
   document.getElementById("pctLabel").textContent = `${pct}%`;
   document.getElementById("barFill").style.width = `${pct}%`;
+  document.getElementById("schedCount").textContent = `${schedDone}/${meta.schedule.length}`;
+  document.getElementById("habitCount").textContent = `${habitDone}/${meta.habits.length}`;
+  document.getElementById("bankChip").textContent = `${s.bank} pts available`;
 
-  renderList("scheduleList", DATA[profile].schedule);
-  renderList("habitList", DATA[profile].habits);
+  const pill = document.getElementById("streakPill");
+  if (today >= 60) {
+    pill.textContent = "🔥 Streak Qualified (60+ pts)";
+    pill.classList.add("qualified");
+  } else {
+    pill.textContent = `${60 - today} pts to streak`;
+    pill.classList.remove("qualified");
+  }
+
+  renderList("scheduleList", meta.schedule);
+  renderList("habitList", meta.habits);
 
   document.getElementById("rewardList").innerHTML = REWARDS.map(r => `
     <div class="reward">
       <div>
+        <span class="reward-ico" aria-hidden="true">${r.icon}</span>
         <strong>${r.title}</strong>
         <div style="font-size:0.84rem;color:var(--muted);margin-top:4px;">${r.desc}</div>
       </div>
@@ -399,18 +616,31 @@ function render() {
     </div>
   `).join("");
 
-  const logBox = document.getElementById("logBox");
-  const logList = document.getElementById("logList");
-  if (s.history && s.history.length > 0) {
-    logBox.style.display = "block";
-    logList.innerHTML = s.history.map(h => `<li>${h.date}: ${h.title} (${h.cost} pts)</li>`).join("");
-  } else {
-    logBox.style.display = "none";
-  }
+  document.getElementById("dayHistName").textContent = s.name;
+  document.getElementById("redHistName").textContent = s.name;
+
+  const dayHistEl = document.getElementById("dayHistoryList");
+  dayHistEl.innerHTML = s.dayHistory.length
+    ? s.dayHistory.map(d => `
+        <li class="history-row">
+          <span><strong>${d.date}</strong> · ${d.pts} pts</span>
+          <span class="${d.streakMet ? "tag-pass" : "tag-miss"}">${d.streakMet ? "🔥 Streak" : "No streak"}</span>
+        </li>
+      `).join("")
+    : `<li class="history-row"><span style="color:var(--muted);">No closed days yet.</span></li>`;
+
+  const redHistEl = document.getElementById("redemptionList");
+  redHistEl.innerHTML = s.history.length
+    ? s.history.map(h => `
+        <li class="history-row">
+          <span><strong>${h.date}</strong>: ${h.title}</span>
+          <span class="tag-miss">-${h.cost} pts</span>
+        </li>
+      `).join("")
+    : `<li class="history-row"><span style="color:var(--muted);">No rewards redeemed yet.</span></li>`;
 }
 
 render();
 </script>
 </body>
 </html>
-```
