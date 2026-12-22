@@ -1,2 +1,2 @@
 # Tim
-Time Planner
+The Time Planner
