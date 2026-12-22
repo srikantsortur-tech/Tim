@@ -1,3 +1,10 @@
+Historical data disappears across code updates because `localStorage` is tied to your site's origin and each new version used a different key (`habitQuestV3`, `habitQuestV4`, `habitQuestV5`). To prevent that going forward, this updated `index.html`:
+
+* **Migrates older saves automatically:** On load, it checks `habitQuestV6`, then falls back to `habitQuestV5` / `habitQuestV4` / `habitQuestV3` so existing progress isn't wiped when you paste the new file.
+* **Sets your screenshot defaults:** Applies the exact baseline times and points from your screenshots for **Tim** (Kid 1, 8-Year-Old)[cite: 5] and **Sortik31** (Kid 2, Teen)[cite: 4].
+* **Adds Parent Export & Import:** Inside the **Parent Console**, you can download a `.json` backup of all history, banks, schedules, and PINs—and re-import it anytime.
+
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -154,7 +161,6 @@
   .config-inputs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .config-inputs input { border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 5px 8px; font-weight: 700; background: #fff; }
 
-  /* Time Picker Modal */
   .modal-backdrop {
     position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
     display: grid; place-items: center; padding: 16px; z-index: 80;
@@ -198,8 +204,8 @@
         <div class="login-head">
           <div class="avatar">☀️</div>
           <div>
-            <strong id="loginKidName">Leo (8-Yr)</strong>
-            <div style="font-size:0.8rem;color:var(--muted);">Default PIN: 1111</div>
+            <strong id="loginKidName">Tim</strong>
+            <div style="font-size:0.8rem;color:var(--muted);">8-Year-Old · Default PIN: 1111</div>
           </div>
         </div>
         <div class="pin-row">
@@ -218,8 +224,8 @@
         <div class="login-head">
           <div class="avatar">🌙</div>
           <div>
-            <strong id="loginTeenName">Maya (Teen)</strong>
-            <div style="font-size:0.8rem;color:var(--muted);">Default PIN: 2222</div>
+            <strong id="loginTeenName">Sortik31</strong>
+            <div style="font-size:0.8rem;color:var(--muted);">Teen · Default PIN: 2222</div>
           </div>
         </div>
         <div class="pin-row">
@@ -239,7 +245,7 @@
           <div class="avatar">🛡️</div>
           <div>
             <strong>Parent Account</strong>
-            <div style="font-size:0.8rem;color:var(--muted);">Set baselines, approve &amp; audit · Default PIN: 1234</div>
+            <div style="font-size:0.8rem;color:var(--muted);">Approve, backup &amp; tune · Default PIN: 1234</div>
           </div>
         </div>
         <div class="pin-row">
@@ -323,7 +329,12 @@
     <div class="panel">
       <h2>
         <span>🛡️ Parent Approval Queue</span>
-        <button class="btn btn-secondary" type="button" onclick="logout()">Lock Parent Mode</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-sm btn-approve" type="button" onclick="exportHistory()">Export Data (.json)</button>
+          <button class="btn btn-sm btn-secondary" type="button" onclick="document.getElementById('importHistoryInput').click()">Import Data (.json)</button>
+          <input id="importHistoryInput" type="file" accept="application/json" style="display:none" onchange="importHistory(event)" />
+          <button class="btn btn-sm btn-secondary" type="button" onclick="logout()">Lock Parent Mode</button>
+        </div>
       </h2>
       <div id="approvalQueue" class="queue-list"></div>
     </div>
@@ -331,8 +342,8 @@
     <div class="panel">
       <h2><span>⏱️ How Kids Spent Their Time (Audit)</span></h2>
       <div style="display:flex;gap:8px;margin-bottom:10px;">
-        <button class="btn btn-sm" id="auditKidBtn" type="button" onclick="setAuditKid('kid')">Kid 1 (8-Yr)</button>
-        <button class="btn btn-sm btn-secondary" id="auditTeenBtn" type="button" onclick="setAuditKid('teen')">Kid 2 (Teen)</button>
+        <button class="btn btn-sm" id="auditKidBtn" type="button" onclick="setAuditKid('kid')">Tim (8-Yr)</button>
+        <button class="btn btn-sm btn-secondary" id="auditTeenBtn" type="button" onclick="setAuditKid('teen')">Sortik31 (Teen)</button>
       </div>
       <div style="overflow-x:auto;">
         <table class="audit">
@@ -354,21 +365,21 @@
     <div class="panel">
       <h2><span>⚙️ Baseline Times, Base Points &amp; PINs</span></h2>
       <div style="display:flex;gap:8px;margin-bottom:12px;">
-        <button class="btn btn-sm" id="cfgKidBtn" type="button" onclick="setConfigKid('kid')">Edit Kid 1 Schedule</button>
-        <button class="btn btn-sm btn-secondary" id="cfgTeenBtn" type="button" onclick="setConfigKid('teen')">Edit Kid 2 Schedule</button>
+        <button class="btn btn-sm" id="cfgKidBtn" type="button" onclick="setConfigKid('kid')">Edit Tim Schedule</button>
+        <button class="btn btn-sm btn-secondary" id="cfgTeenBtn" type="button" onclick="setConfigKid('teen')">Edit Sortik31 Schedule</button>
       </div>
       <div id="scheduleConfig" class="config-grid"></div>
 
       <div class="login-grid" style="margin-top:14px;">
         <div class="login-card">
-          <strong>Kid 1 Passcode</strong>
+          <strong>Tim Passcode</strong>
           <div class="pin-row">
             <input class="pin-input" id="setPinKid" type="text" maxlength="8" />
             <button class="btn" type="button" onclick="updateKidPin('kid')">Save</button>
           </div>
         </div>
         <div class="login-card">
-          <strong>Kid 2 Passcode</strong>
+          <strong>Sortik31 Passcode</strong>
           <div class="pin-row">
             <input class="pin-input" id="setPinTeen" type="text" maxlength="8" />
             <button class="btn" type="button" onclick="updateKidPin('teen')">Save</button>
@@ -415,27 +426,28 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-const STORAGE_KEY = "habitQuestV5";
+const STORAGE_KEY = "habitQuestV6";
+const LEGACY_KEYS = ["habitQuestV5", "habitQuestV4", "habitQuestV3"];
 
 const BASE_SCHEDULES = {
   kid: [
     { id: "ks1", icon: "🛏️", baseTime: "07:00", title: "Wake up & make bed", pts: 5, isWake: true },
-    { id: "ks2", icon: "🪥", baseTime: "07:30", title: "Healthy breakfast & brush teeth", pts: 5 },
-    { id: "ks3", icon: "🎒", baseTime: "08:00", title: "School start & daytime focus", pts: 10 },
-    { id: "ks4", icon: "🍎", baseTime: "15:30", title: "Healthy snack & 1 glass of water", pts: 5 },
-    { id: "ks5", icon: "📘", baseTime: "16:00", title: "Homework / 20 min reading", pts: 10 },
-    { id: "ks6", icon: "⚽", baseTime: "17:00", title: "Outdoor play / physical activity", pts: 5 },
-    { id: "ks7", icon: "🍽️", baseTime: "18:00", title: "Dinner & help clear table", pts: 5 },
+    { id: "ks2", icon: "🪥", baseTime: "08:00", title: "Healthy breakfast & brush teeth", pts: 5 },
+    { id: "ks3", icon: "🎒", baseTime: "09:00", title: "School start & daytime focus", pts: 10 },
+    { id: "ks4", icon: "🍎", baseTime: "16:30", title: "Healthy snack & 1 glass of water", pts: 5 },
+    { id: "ks5", icon: "📘", baseTime: "17:00", title: "Homework / 20 min reading", pts: 10 },
+    { id: "ks6", icon: "⚽", baseTime: "18:00", title: "Outdoor play / physical activity", pts: 5 },
+    { id: "ks7", icon: "🍽️", baseTime: "19:00", title: "Dinner & help clear table", pts: 5 },
     { id: "ks8", icon: "🚿", baseTime: "20:00", title: "Tech detox & shower", pts: 5 }
   ],
   teen: [
-    { id: "ts1", icon: "⏰", baseTime: "07:00", title: "Wake up on time (no snooze)", pts: 5, isWake: true },
-    { id: "ts2", icon: "🥣", baseTime: "07:30", title: "Healthy breakfast & water", pts: 5 },
-    { id: "ts3", icon: "🏫", baseTime: "08:00", title: "School / classes start", pts: 10 },
-    { id: "ts4", icon: "🥤", baseTime: "15:30", title: "Post-school snack & hydration", pts: 5 },
-    { id: "ts5", icon: "✍️", baseTime: "16:00", title: "Homework / study block", pts: 10 },
-    { id: "ts6", icon: "🏃", baseTime: "17:00", title: "Workout / walk / sport", pts: 5 },
-    { id: "ts7", icon: "🍲", baseTime: "18:00", title: "Dinner & quick tidy", pts: 5 },
+    { id: "ts1", icon: "⏰", baseTime: "06:00", title: "Wake up on time (no snooze)", pts: 5, isWake: true },
+    { id: "ts2", icon: "🥣", baseTime: "06:30", title: "Healthy breakfast & water", pts: 5 },
+    { id: "ts3", icon: "🏫", baseTime: "07:30", title: "School / classes start", pts: 10 },
+    { id: "ts4", icon: "🥤", baseTime: "15:00", title: "Post-school snack & hydration", pts: 5 },
+    { id: "ts5", icon: "✍️", baseTime: "17:00", title: "Homework / study block", pts: 10 },
+    { id: "ts6", icon: "🏃", baseTime: "18:00", title: "Workout / walk / sport", pts: 5 },
+    { id: "ts7", icon: "🍲", baseTime: "19:00", title: "Dinner & quick tidy", pts: 5 },
     { id: "ts8", icon: "📴", baseTime: "20:00", title: "Tech detox & hygiene", pts: 5 }
   ]
 };
@@ -503,43 +515,64 @@ function seedTrend(baseWake) {
     d.setDate(d.getDate() - i);
     const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     const jitter = ((i * 7) % 5 - 2) * 15;
-    out.push({
-      date: key.slice(5),
-      pts: 55 + ((i * 13) % 45),
-      wake: fromMin(toMin(baseWake) + jitter)
-    });
+    out.push({ date: key.slice(5), pts: 55 + ((i * 13) % 45), wake: fromMin(toMin(baseWake) + jitter) });
   }
   return out;
 }
 
 function makeKid(key) {
+  const isKid = key === "kid";
   return {
-    name: key === "kid" ? "Leo (8-Yr)" : "Maya (Teen)",
-    pin: key === "kid" ? "1111" : "2222",
+    name: isKid ? "Tim" : "Sortik31",
+    pin: isKid ? "1111" : "2222",
     scheduleConfig: BASE_SCHEDULES[key].map(x => ({ ...x })),
-    // submissions[id] = { status: "pending"|"approved", loggedTime?: "07:15", earnedPts: 5 }
     submissions: {},
     bank: 0,
     lastDate: todayKey(),
-    trend: seedTrend("07:00"),
+    trend: seedTrend(isKid ? "07:00" : "06:00"),
     redemptions: []
   };
 }
 
+function normalizeState(raw) {
+  const base = { parentPin: "1234", kids: { kid: makeKid("kid"), teen: makeKid("teen") } };
+  if (!raw || !raw.kids) return base;
+  const parentPin = raw.parentPin || "1234";
+  const kids = {};
+  for (const key of ["kid", "teen"]) {
+    const def = makeKid(key);
+    const incoming = raw.kids[key] || {};
+    const mergedCfg = def.scheduleConfig.map(defItem => {
+      const savedItem = (incoming.scheduleConfig || []).find(x => x.id === defItem.id);
+      return savedItem ? { ...defItem, baseTime: savedItem.baseTime || defItem.baseTime, pts: savedItem.pts || defItem.pts } : defItem;
+    });
+    kids[key] = {
+      ...def,
+      ...incoming,
+      name: incoming.name || def.name,
+      pin: incoming.pin || def.pin,
+      scheduleConfig: mergedCfg,
+      submissions: incoming.submissions || {},
+      trend: Array.isArray(incoming.trend) && incoming.trend.length ? incoming.trend : def.trend,
+      redemptions: Array.isArray(incoming.redemptions) ? incoming.redemptions : []
+    };
+  }
+  return { parentPin, kids };
+}
+
 function loadState() {
   try {
-    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (raw && raw.kids && raw.parentPin) {
-      return {
-        parentPin: raw.parentPin,
-        kids: {
-          kid: { ...makeKid("kid"), ...raw.kids.kid },
-          teen: { ...makeKid("teen"), ...raw.kids.teen }
-        }
-      };
+    const keys = [STORAGE_KEY, ...LEGACY_KEYS];
+    for (const k of keys) {
+      const rawStr = localStorage.getItem(k);
+      if (rawStr) {
+        const normalized = normalizeState(JSON.parse(rawStr));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
+        return normalized;
+      }
     }
   } catch {}
-  return { parentPin: "1234", kids: { kid: makeKid("kid"), teen: makeKid("teen") } };
+  return normalizeState(null);
 }
 
 let state = loadState();
@@ -555,7 +588,46 @@ function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
 function toast(msg) {
   const el = document.getElementById("toast");
   el.textContent = msg; el.classList.add("show");
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2500);
+}
+
+function exportHistory() {
+  const payload = {
+    version: STORAGE_KEY,
+    exportedAt: new Date().toISOString(),
+    data: state
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `habit-quest-backup-${todayKey()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast("Exported historical data (.json)!");
+}
+
+function importHistory(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      const rawState = parsed && parsed.data ? parsed.data : parsed;
+      if (!rawState || !rawState.kids || !rawState.kids.kid || !rawState.kids.teen) {
+        throw new Error("Invalid backup file");
+      }
+      state = normalizeState(rawState);
+      save();
+      render();
+      toast("Imported historical data for Tim & Sortik31!");
+    } catch {
+      toast("Could not import file — invalid JSON format.");
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = "";
 }
 
 function appendPin(id, ch) { const el = document.getElementById(id); if (el.value.length < 8) el.value += ch; }
@@ -587,7 +659,7 @@ function logout() { view = "login"; activeKid = null; render(); toast("Signed ou
 function saveKidName() {
   if (!activeKid) return;
   const v = document.getElementById("kidNameInput").value.trim();
-  state.kids[activeKid].name = v || (activeKid === "kid" ? "Leo (8-Yr)" : "Maya (Teen)");
+  state.kids[activeKid].name = v || (activeKid === "kid" ? "Tim" : "Sortik31");
   save(); render(); toast("Name saved!");
 }
 
@@ -680,7 +752,7 @@ function startNewDay() {
   const wakeTask = k.scheduleConfig.find(x => x.isWake);
   if (!confirm(`Close ${k.lastDate} (${approved} pts) and save to trend history?`)) return;
   k.trend.push({ date: k.lastDate.slice(5), pts: approved, wake: wakeLogged || (wakeTask ? wakeTask.baseTime : "07:00") });
-  k.trend = k.trend.slice(-21);
+  k.trend = k.trend.slice(-30);
   k.submissions = {};
   k.lastDate = tKey;
   save(); render();
@@ -740,7 +812,6 @@ function renderCharts(kid) {
   const baseWake = wakeTask ? wakeTask.baseTime : "07:00";
   const series = [...kid.trend.slice(-trendRange), { date: "Today", pts: approved, wake: wakeLogged || baseWake }];
 
-  // Points SVG
   const ptsSvg = document.getElementById("ptsChart");
   const maxPts = Math.max(100, ...series.map(d => d.pts));
   const w = 440, h = 135, padX = 26, padY = 16;
@@ -757,7 +828,6 @@ function renderCharts(kid) {
   }).join("");
   ptsSvg.innerHTML = `${bars}<polyline fill="none" stroke="#0f766e" stroke-width="3" points="${coordsPts}" />`;
 
-  // Wake time SVG (minutes from midnight, lower = earlier)
   document.getElementById("wakeBaseChip").textContent = `Target ${baseWake}`;
   const wakeSvg = document.getElementById("wakeChart");
   const mins = series.map(d => toMin(d.wake));
@@ -974,3 +1044,4 @@ render();
 </script>
 </body>
 </html>
+```
