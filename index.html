@@ -1,12 +1,9 @@
-Here is the complete `index.html` (`habitQuestV9`) with the **history pending-approval fix** wired in, so items like Shamith's `2026-12-22` pending **Dinner & quick tidy** (`ts7`) appear in the **Parent Approval Queue** and in the **Parent (`1`)** badge—and can be approved or rejected directly from there[cite: 6, 15].
-
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Habit Quest — WRDSB Auto-Schedule, History & Modern Switcher</title>
+<title>Habit Quest — WRDSB Auto-Schedule, Date Picker & Parent History Editor</title>
 <style>
   :root {
     --bg: #f1f5f9;
@@ -84,6 +81,14 @@ Here is the complete `index.html` (`habitQuestV9`) with the **history pending-ap
     display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
     background: var(--card); border: 1.5px solid var(--border); border-radius: 18px; padding: 12px 16px; margin-bottom: 16px;
   }
+  .date-picker-wrap {
+    display: inline-flex; align-items: center; gap: 6px; background: #dcfce7; color: #166534;
+    padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 800;
+  }
+  .date-picker-wrap input[type="date"] {
+    border: none; background: transparent; color: #166534; font-weight: 800; font-size: 0.8rem; cursor: pointer;
+  }
+
   .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
   .stat { background: var(--card); border: 1.5px solid var(--border); border-radius: 18px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
   .stat-ico { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; font-size: 1.25rem; background: var(--primary-soft); }
@@ -124,9 +129,9 @@ Here is the complete `index.html` (`habitQuestV9`) with the **history pending-ap
   .seg button { border: none; background: transparent; padding: 5px 11px; border-radius: 999px; font-weight: 700; font-size: 0.78rem; cursor: pointer; }
   .seg button.active { background: #fff; color: var(--ink); }
 
-  .history-grid { display: grid; grid-template-columns: 260px 1fr; gap: 14px; }
+  .history-grid { display: grid; grid-template-columns: 240px 1fr; gap: 14px; }
   @media (max-width: 780px) { .history-grid { grid-template-columns: 1fr; } }
-  .day-list { display: flex; flex-direction: column; gap: 6px; max-height: 290px; overflow-y: auto; }
+  .day-list { display: flex; flex-direction: column; gap: 6px; max-height: 310px; overflow-y: auto; }
   .day-btn {
     border: 1.5px solid var(--border); background: #f8fafc; border-radius: 12px;
     padding: 9px 12px; text-align: left; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-weight: 700;
@@ -138,8 +143,8 @@ Here is the complete `index.html` (`habitQuestV9`) with the **history pending-ap
   .dow-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
   table.audit { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-  table.audit th, table.audit td { border-bottom: 1px solid #e2e8f0; padding: 8px 10px; text-align: left; }
-  table.audit th { background: #f8fafc; color: var(--muted); font-size: 0.76rem; text-transform: uppercase; }
+  table.audit th, table.audit td { border-bottom: 1px solid #e2e8f0; padding: 8px 8px; text-align: left; }
+  table.audit th { background: #f8fafc; color: var(--muted); font-size: 0.74rem; text-transform: uppercase; }
 
   .queue-list { display: grid; gap: 10px; }
   .queue-card { border: 1.5px solid var(--border); border-radius: 14px; padding: 12px 14px; background: #f8fafc; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
@@ -148,8 +153,9 @@ Here is the complete `index.html` (`habitQuestV9`) with the **history pending-ap
     border: 2px dashed #94a3b8; border-radius: 14px; padding: 14px; background: #f8fafc;
     display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: end; margin-bottom: 14px;
   }
-  .add-task-box label { display: grid; gap: 4px; font-size: 0.78rem; font-weight: 700; color: var(--muted); }
-  .add-task-box input, .add-task-box select { border: 1.5px solid #cbd5e1; border-radius: 9px; padding: 7px 9px; font-weight: 700; background: #fff; }
+  .add-task-box label, .edit-grid label { display: grid; gap: 4px; font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+  .add-task-box input, .add-task-box select, .edit-grid input, .edit-grid select { border: 1.5px solid #cbd5e1; border-radius: 9px; padding: 7px 9px; font-weight: 700; background: #fff; }
+  .edit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
   .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.58); display: grid; place-items: center; padding: 16px; z-index: 80; }
   .modal { width: 100%; max-width: 450px; background: #fff; border-radius: 22px; padding: 20px; display: grid; gap: 12px; }
@@ -167,7 +173,7 @@ Here is the complete `index.html` (`habitQuestV9`) with the **history pending-ap
       <div class="mode-orb" id="modeOrb">🌟</div>
       <div>
         <h1 id="headerTitle">✦ HABIT QUEST</h1>
-        <div class="subtitle" id="headerSub">WRDSB auto-schedule · Active date &amp; history · Firebase sync</div>
+        <div class="subtitle" id="headerSub">WRDSB auto-schedule · Date picker &amp; parent history editor</div>
       </div>
     </div>
     <div class="top-actions">
@@ -226,20 +232,23 @@ Here is the complete `index.html` (`habitQuestV9`) with the **history pending-ap
   <section id="kidView" class="hidden">
     <div class="bar-strip">
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-        <span class="chip ok" id="activeSheetChip">Viewing: 2026-12-23</span>
+        <label class="date-picker-wrap">
+          <span>Viewing:</span>
+          <input type="date" id="kidViewingDatePicker" onchange="changeViewingDate(this.value)" />
+        </label>
         <span class="chip" id="scheduleReasonChip">WRDSB Winter Break</span>
         <input id="kidNameInput" type="text" maxlength="18" style="border:1.5px solid #cbd5e1;border-radius:10px;padding:6px 10px;font-weight:700;" />
         <button class="btn btn-sm btn-secondary" type="button" onclick="saveKidName()">Save Name</button>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn btn-sm btn-secondary" type="button" onclick="startNewDay()">Start New Day</button>
+        <button class="btn btn-sm btn-secondary" type="button" onclick="jumpToToday()">Today</button>
         <button class="btn btn-sm btn-secondary" type="button" onclick="logout()">Log Out</button>
       </div>
     </div>
 
     <div class="stats">
-      <div class="stat"><div class="stat-ico">⚡</div><div><div class="num" id="todayPts">0</div><div class="lbl">Approved (Sheet)</div></div></div>
-      <div class="stat"><div class="stat-ico">⏳</div><div><div class="num" id="pendingPts">0</div><div class="lbl">Pending Pts</div></div></div>
+      <div class="stat"><div class="stat-ico">⚡</div><div><div class="num" id="todayPts">0</div><div class="lbl">Approved (Day)</div></div></div>
+      <div class="stat"><div class="stat-ico">⏳</div><div><div class="num" id="pendingPts">0</div><div class="lbl">Pending (Day)</div></div></div>
       <div class="stat"><div class="stat-ico">🏦</div><div><div class="num" id="bankPts">0</div><div class="lbl">Reward Bank</div></div></div>
       <div class="stat"><div class="stat-ico">⏰</div><div><div class="num" id="wakeStat">--:--</div><div class="lbl">Logged Wake</div></div></div>
     </div>
@@ -312,7 +321,7 @@ Here is the complete `index.html` (`habitQuestV9`) with the **history pending-ap
 
     <div class="panel">
       <h2>
-        <span>📖 Previous Days Entries &amp; Points</span>
+        <span>📖 Previous Days Entries &amp; Edit Points</span>
         <div style="display:flex;gap:8px;">
           <button class="btn btn-sm" id="histKidBtn" type="button" onclick="setHistoryKid('kid')">Tim</button>
           <button class="btn btn-sm btn-secondary" id="histTeenBtn" type="button" onclick="setHistoryKid('teen')">Sortik31</button>
@@ -362,7 +371,7 @@ Here is the complete `index.html` (`habitQuestV9`) with the **history pending-ap
       </div>
       <div class="seg">
         <button type="button" id="ampmAmBtn" class="active" onclick="setAmPm('AM')">AM</button>
-        <button type="button" id="ampmPmBtn" onclick="setAmPm('PM')">PM</button>
+        <button type="button" id="ampmPmBtn" class="active" onclick="setAmPm('PM')">PM</button>
       </div>
     </div>
     <svg class="dial" id="rotaryDial" viewBox="0 0 240 240"></svg>
@@ -375,11 +384,39 @@ Here is the complete `index.html` (`habitQuestV9`) with the **history pending-ap
   </div>
 </div>
 
+<!-- PARENT EDIT PAST SUBMISSION MODAL -->
+<div class="modal-backdrop hidden" id="editEntryModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div><strong id="editEntryTitle">Edit Submission</strong><div class="task-sub" id="editEntryMeta"></div></div>
+      <button class="btn btn-sm btn-secondary" type="button" onclick="closeEditEntryModal()">✕</button>
+    </div>
+    <div class="edit-grid">
+      <label>Points<input id="editEntryPts" type="number" min="0" max="200" /></label>
+      <label>Status
+        <select id="editEntryStatus">
+          <option value="approved">approved</option>
+          <option value="pending">pending</option>
+          <option value="rejected">rejected</option>
+        </select>
+      </label>
+      <label style="grid-column:span 2;">Logged Time (leave blank for Habit)<input id="editEntryTime" type="time" /></label>
+    </div>
+    <div style="display:flex;justify-content:space-between;gap:8px;margin-top:4px;">
+      <button class="btn btn-reject btn-sm" type="button" onclick="deleteEditedEntry()">Delete Entry</button>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-secondary" type="button" onclick="closeEditEntryModal()">Cancel</button>
+        <button class="btn btn-approve" type="button" onclick="saveEditedEntry()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-const STORAGE_KEY = "habitQuestV9";
-const LEGACY_KEYS = ["habitQuestV8", "habitQuestV7", "habitQuestV6"];
+const STORAGE_KEY = "habitQuestV10";
+const LEGACY_KEYS = ["habitQuestV9", "habitQuestV8", "habitQuestV7", "habitQuestV6"];
 const CLOUD_DB_URL = "https://personaltracker-95b63-default-rtdb.firebaseio.com";
 const FAMILY_KEY = "sortur-family-7x9k";
 
@@ -475,6 +512,7 @@ const REWARDS = [
 
 const DOW_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
+// Local device date (YYYY-MM-DD)
 function todayKey() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -498,7 +536,6 @@ function resolveScheduleMode(dateStr = todayKey()) {
 }
 
 function toMin(hhmm) { const [h, m] = (hhmm || "07:00").split(":").map(Number); return (h || 0) * 60 + (m || 0); }
-function fromMin(total) { const c = ((total % 1440) + 1440) % 1440; return `${String(Math.floor(c / 60)).padStart(2,"0")}:${String(c % 60).padStart(2,"0")}`; }
 function format12h(hhmm) {
   const [h, m] = (hhmm || "07:00").split(":").map(Number);
   return `${String(h % 12 || 12).padStart(2,"0")}:${String(m || 0).padStart(2,"0")} ${h >= 12 ? "PM" : "AM"}`;
@@ -512,44 +549,46 @@ function computeAdjustedPts(basePts, baseTime, loggedTime) {
 }
 
 function makeSeedState() {
-  const seedHistoryKid = {
-    "2026-12-22": {
-      mode: "weekend", approvedPts: 29, wakeTime: "08:00", bankAfter: 29,
-      entries: [
-        { id: "kw1", title: "Holiday wake up & make bed", kind: "timed", loggedTime: "08:00", pts: 5, status: "approved" },
-        { id: "kw2", title: "Leisurely breakfast & brush teeth", kind: "timed", loggedTime: "09:00", pts: 4, status: "approved" },
-        { id: "kw4", title: "Family outing / outdoor adventure", kind: "timed", loggedTime: "14:00", pts: 10, status: "approved" },
-        { id: "kw6", title: "Holiday wind-down & shower", kind: "timed", loggedTime: "18:30", pts: 5, status: "approved" },
-        { id: "kh1", title: "Finish 4 cups/bottles of water", kind: "habit", pts: 5, status: "approved" }
-      ]
-    }
-  };
-  const seedHistoryTeen = {
-    "2026-12-22": {
-      mode: "weekday", approvedPts: 7, wakeTime: "08:30", bankAfter: 7,
-      entries: [
-        { id: "ts1", title: "Wake up on time (no snooze)", kind: "timed", loggedTime: "08:30", pts: 1, status: "approved" },
-        { id: "ts2", title: "Healthy breakfast & water", kind: "timed", loggedTime: "09:15", pts: 1, status: "approved" },
-        { id: "th1", title: "Finish full water bottle (6–8 cups)", kind: "habit", pts: 5, status: "approved" },
-        { id: "ts7", title: "Dinner & quick tidy", kind: "timed", loggedTime: "21:12", pts: 1, status: "pending" }
-      ]
-    }
-  };
+  const tKey = todayKey();
   return {
     parentPin: "1234", weekendDays: [0, 6], scheduleOverride: "auto",
     kids: {
       kid: {
-        name: "Tim", pin: "1111", lastDate: todayKey(), bank: 29,
+        name: "Tim", pin: "1111", lastDate: tKey, bank: 29,
         schedules: { weekday: BASE_SCHEDULES.kid.weekday.map(x => ({ ...x })), weekend: BASE_SCHEDULES.kid.weekend.map(x => ({ ...x })) },
         habits: BASE_HABITS.kid.map(x => ({ ...x })),
-        submissions: {}, history: seedHistoryKid, redemptions: []
+        submissions: {},
+        history: {
+          "2026-12-22": {
+            mode: "weekend", approvedPts: 29, wakeTime: "08:00", bankAfter: 29,
+            entries: [
+              { id: "kw1", title: "Holiday wake up & make bed", kind: "timed", loggedTime: "08:00", pts: 5, status: "approved" },
+              { id: "kw2", title: "Leisurely breakfast & brush teeth", kind: "timed", loggedTime: "09:00", pts: 4, status: "approved" },
+              { id: "kw4", title: "Family outing / outdoor adventure", kind: "timed", loggedTime: "14:00", pts: 10, status: "approved" },
+              { id: "kw6", title: "Holiday wind-down & shower", kind: "timed", loggedTime: "18:30", pts: 5, status: "approved" },
+              { id: "kh1", title: "Finish 4 cups/bottles of water", kind: "habit", pts: 5, status: "approved" }
+            ]
+          }
+        },
+        redemptions: []
       },
       teen: {
-        name: "Sortik31", pin: "2222", lastDate: todayKey(), bank: 7,
+        name: "Sortik31", pin: "2222", lastDate: tKey, bank: 7,
         schedules: { weekday: BASE_SCHEDULES.teen.weekday.map(x => ({ ...x })), weekend: BASE_SCHEDULES.teen.weekend.map(x => ({ ...x })) },
         habits: BASE_HABITS.teen.map(x => ({ ...x })),
-        submissions: { ts7: { status: "pending", loggedTime: "21:12", earnedPts: 1 } },
-        history: seedHistoryTeen, redemptions: []
+        submissions: {},
+        history: {
+          "2026-12-22": {
+            mode: "weekday", approvedPts: 7, wakeTime: "08:30", bankAfter: 7,
+            entries: [
+              { id: "ts1", title: "Wake up on time (no snooze)", kind: "timed", loggedTime: "08:30", pts: 1, status: "approved" },
+              { id: "ts2", title: "Healthy breakfast & water", kind: "timed", loggedTime: "09:15", pts: 1, status: "approved" },
+              { id: "th1", title: "Finish full water bottle (6–8 cups)", kind: "habit", pts: 5, status: "approved" },
+              { id: "ts7", title: "Dinner & quick tidy", kind: "timed", loggedTime: "21:12", pts: 1, status: "pending" }
+            ]
+          }
+        },
+        redemptions: []
       }
     }
   };
@@ -557,13 +596,14 @@ function makeSeedState() {
 
 function normalizeState(raw) {
   const base = makeSeedState();
+  const tKey = todayKey();
   if (!raw || !raw.kids) return base;
   const kids = {};
   for (const key of ["kid", "teen"]) {
     const def = base.kids[key];
     const inc = raw.kids[key] || {};
     const history = { ...def.history, ...(inc.history || {}) };
-    if (!history["2026-12-22"] && inc.submissions && Object.keys(inc.submissions).length) {
+    if (!history["2026-12-22"] && inc.submissions && Object.keys(inc.submissions).length && inc.lastDate === "2026-12-22") {
       const entries = Object.entries(inc.submissions).map(([id, s]) => ({
         id, title: id, kind: s.loggedTime ? "timed" : "habit", loggedTime: s.loggedTime, pts: s.earnedPts || 0, status: s.status || "approved"
       }));
@@ -573,6 +613,7 @@ function normalizeState(raw) {
       ...def, ...inc,
       name: inc.name || def.name,
       pin: inc.pin || def.pin,
+      lastDate: tKey,
       schedules: {
         weekday: (inc.schedules && inc.schedules.weekday) || def.schedules.weekday,
         weekend: (inc.schedules && inc.schedules.weekend) || def.schedules.weekend
@@ -605,12 +646,14 @@ let state = loadState();
 let view = "login";
 let loginProfile = "kid";
 let activeKid = null;
+let viewingDate = todayKey();
 let historyKid = "kid";
 let selectedKidHistoryDate = null;
 let selectedParentHistoryDate = null;
 let configKid = "kid";
 let configDay = "weekday";
 let modalCtx = null;
+let editCtx = null;
 let dialMode = "hour";
 let dialDragging = false;
 let isPulling = false;
@@ -653,6 +696,46 @@ async function pullCloudState(showToast = false) {
   } catch { isPulling = false; }
 }
 
+function getDayRecord(kidKey, dateStr) {
+  const k = state.kids[kidKey];
+  if (!k.history[dateStr]) {
+    k.history[dateStr] = { mode: resolveScheduleMode(dateStr).mode, approvedPts: 0, wakeTime: "—", bankAfter: k.bank, entries: [] };
+  }
+  return k.history[dateStr];
+}
+function recalcDayRecord(kidKey, dateStr) {
+  const rec = getDayRecord(kidKey, dateStr);
+  let approvedPts = 0, wakeTime = "—";
+  const allSched = [...state.kids[kidKey].schedules.weekday, ...state.kids[kidKey].schedules.weekend];
+  for (const e of (rec.entries || [])) {
+    if (e.status === "approved") approvedPts += Number(e.pts) || 0;
+    const t = allSched.find(x => x.id === e.id);
+    if (t?.isWake && e.loggedTime) wakeTime = e.loggedTime;
+  }
+  rec.approvedPts = approvedPts;
+  rec.wakeTime = wakeTime;
+  rec.bankAfter = state.kids[kidKey].bank;
+}
+function getEntryForDate(kidKey, dateStr, itemId) {
+  const rec = state.kids[kidKey].history?.[dateStr];
+  return rec ? (rec.entries || []).find(e => e.id === itemId) : null;
+}
+
+function getDayTotals(kidKey, dateStr) {
+  const rec = state.kids[kidKey].history?.[dateStr];
+  let approved = 0, pending = 0, wakeLogged = null;
+  if (rec) {
+    const allSched = [...state.kids[kidKey].schedules.weekday, ...state.kids[kidKey].schedules.weekend];
+    for (const e of (rec.entries || [])) {
+      if (e.status === "approved") approved += Number(e.pts) || 0;
+      if (e.status === "pending") pending += Number(e.pts) || 0;
+      const t = allSched.find(x => x.id === e.id);
+      if (t?.isWake && e.loggedTime) wakeLogged = e.loggedTime;
+    }
+  }
+  return { approved, pending, wakeLogged };
+}
+
 function selectLoginProfile(p) {
   loginProfile = p;
   for (const id of ["kid", "teen", "parent"]) document.getElementById(`tile-${id}`).classList.toggle("active", id === p);
@@ -667,7 +750,7 @@ function submitLoginProfile() {
     document.getElementById("loginPinInput").value = ""; view = "parent"; activeKid = null; render();
   } else {
     if (pin !== state.kids[loginProfile].pin) { toast("Wrong PIN."); return; }
-    document.getElementById("loginPinInput").value = ""; activeKid = loginProfile; view = "kid"; render();
+    document.getElementById("loginPinInput").value = ""; activeKid = loginProfile; viewingDate = todayKey(); view = "kid"; render();
   }
 }
 function openParentGate() {
@@ -680,6 +763,9 @@ function openParentGate() {
 function openDashboard() { view = "dashboard"; activeKid = null; render(); }
 function openLoginView() { view = "login"; activeKid = null; render(); }
 function logout() { view = "login"; activeKid = null; render(); }
+
+function changeViewingDate(val) { if (!val) return; viewingDate = val; render(); toast(`Viewing ${val}`); }
+function jumpToToday() { viewingDate = todayKey(); render(); toast(`Back to today (${viewingDate})`); }
 
 function saveKidName() {
   if (!activeKid) return;
@@ -694,60 +780,15 @@ function toggleWeekendDow(dow) {
 }
 function setScheduleOverride(mode) { state.scheduleOverride = mode; save(); render(); toast(`Schedule mode: ${mode}`); }
 
-function getTotals(key) {
-  const k = state.kids[key];
-  const { mode } = resolveScheduleMode(k.lastDate || todayKey());
-  const sched = k.schedules[mode] || k.schedules.weekday;
-  let approved = 0, pending = 0;
-  for (const [, sub] of Object.entries(k.submissions || {})) {
-    if (sub.status === "approved") approved += sub.earnedPts || 0;
-    if (sub.status === "pending") pending += sub.earnedPts || 0;
-  }
-  const wakeTask = sched.find(x => x.isWake);
-  const wakeLogged = wakeTask && k.submissions[wakeTask.id] ? k.submissions[wakeTask.id].loggedTime : null;
-  return { approved, pending, wakeLogged, mode };
-}
-
-function buildDaySnapshot(kidKey, dateStr) {
-  const k = state.kids[kidKey];
-  const { mode } = resolveScheduleMode(dateStr);
-  const sched = k.schedules[mode] || k.schedules.weekday;
-  const entries = [];
-  let approvedPts = 0, wakeTime = "—";
-  for (const t of sched) {
-    const sub = k.submissions[t.id];
-    if (!sub) continue;
-    if (t.isWake && sub.loggedTime) wakeTime = sub.loggedTime;
-    if (sub.status === "approved") approvedPts += sub.earnedPts || 0;
-    entries.push({ id: t.id, title: t.title, kind: "timed", loggedTime: sub.loggedTime, pts: sub.earnedPts || 0, status: sub.status });
-  }
-  for (const h of k.habits) {
-    const sub = k.submissions[h.id];
-    if (!sub) continue;
-    if (sub.status === "approved") approvedPts += sub.earnedPts || 0;
-    entries.push({ id: h.id, title: h.title, kind: "habit", pts: sub.earnedPts || 0, status: sub.status });
-  }
-  return { mode, approvedPts, wakeTime, bankAfter: k.bank, entries };
-}
-
-function startNewDay() {
-  const k = state.kids[activeKid];
-  const tKey = todayKey();
-  if (k.lastDate === tKey && !confirm("Archive today's entries into Previous Days and start a fresh sheet?")) return;
-  k.history[k.lastDate] = buildDaySnapshot(activeKid, k.lastDate);
-  k.submissions = {};
-  k.lastDate = tKey;
-  save(); render(); toast("Archived previous sheet & started new day!");
-}
-
 function openTimeModal(taskId) {
   const k = state.kids[activeKid];
-  const { mode } = resolveScheduleMode(k.lastDate || todayKey());
+  const { mode } = resolveScheduleMode(viewingDate);
   const task = (k.schedules[mode] || k.schedules.weekday).find(t => t.id === taskId); if (!task) return;
-  modalCtx = { taskId, task, mode }; dialMode = "hour";
+  const existing = getEntryForDate(activeKid, viewingDate, taskId);
+  modalCtx = { taskId, task, mode, dateStr: viewingDate }; dialMode = "hour";
   document.getElementById("modalTitle").textContent = `${task.icon} ${task.title}`;
-  document.getElementById("modalMeta").textContent = `Baseline ${task.baseTime} (${format12h(task.baseTime)}) · Base ${task.pts} pts`;
-  document.getElementById("modalTimeInput").value = k.submissions[taskId]?.loggedTime || task.baseTime;
+  document.getElementById("modalMeta").textContent = `Date ${viewingDate} · Baseline ${task.baseTime} (${format12h(task.baseTime)}) · Base ${task.pts} pts`;
+  document.getElementById("modalTimeInput").value = existing?.loggedTime || task.baseTime;
   syncDialUI();
   document.getElementById("timeModal").classList.remove("hidden");
 }
@@ -801,20 +842,29 @@ document.getElementById("modalTimeInput").addEventListener("input", syncDialUI);
 
 function confirmTimeSubmit() {
   if (!modalCtx) return;
-  const k = state.kids[activeKid]; const { taskId, task } = modalCtx;
+  const { taskId, task, dateStr } = modalCtx;
   const loggedTime = document.getElementById("modalTimeInput").value || task.baseTime;
   const adj = computeAdjustedPts(task.pts, task.baseTime, loggedTime);
-  k.submissions[taskId] = { status: "pending", loggedTime, earnedPts: adj.pts };
-  k.history[k.lastDate] = buildDaySnapshot(activeKid, k.lastDate);
-  save(); closeTimeModal(); render(); toast(`Submitted ${format12h(loggedTime)} (${adj.pts} pts)!`);
+  const rec = getDayRecord(activeKid, dateStr);
+  const idx = rec.entries.findIndex(e => e.id === taskId);
+  const payload = { id: taskId, title: task.title, kind: "timed", loggedTime, pts: adj.pts, status: "pending" };
+  if (idx >= 0) {
+    if (rec.entries[idx].status === "approved") state.kids[activeKid].bank -= Number(rec.entries[idx].pts) || 0;
+    rec.entries[idx] = payload;
+  } else {
+    rec.entries.push(payload);
+  }
+  recalcDayRecord(activeKid, dateStr);
+  save(); closeTimeModal(); render(); toast(`Submitted for ${dateStr}: ${format12h(loggedTime)} (${adj.pts} pts)`);
 }
 
 function toggleHabit(id, pts, title) {
-  const k = state.kids[activeKid]; const cur = k.submissions[id];
-  if (cur?.status === "approved") return;
-  if (cur?.status === "pending") delete k.submissions[id];
-  else k.submissions[id] = { status: "pending", earnedPts: pts };
-  k.history[k.lastDate] = buildDaySnapshot(activeKid, k.lastDate);
+  const rec = getDayRecord(activeKid, viewingDate);
+  const idx = rec.entries.findIndex(e => e.id === id);
+  if (idx >= 0 && rec.entries[idx].status === "approved") return;
+  if (idx >= 0 && rec.entries[idx].status === "pending") rec.entries.splice(idx, 1);
+  else rec.entries.push({ id, title, kind: "habit", pts, status: "pending" });
+  recalcDayRecord(activeKid, viewingDate);
   save(); render();
 }
 
@@ -825,37 +875,67 @@ function requestReward(rewardId) {
   save(); render(); toast(`Requested ${r.title}`);
 }
 
-function approveSub(kidKey, id) {
-  const k = state.kids[kidKey]; const sub = k.submissions[id]; if (!sub || sub.status !== "pending") return;
-  sub.status = "approved"; k.bank += sub.earnedPts;
-  k.history[k.lastDate] = buildDaySnapshot(kidKey, k.lastDate);
-  save(); render(); toast(`Approved +${sub.earnedPts} pts!`);
-}
-function rejectSub(kidKey, id) { delete state.kids[kidKey].submissions[id]; save(); render(); toast("Returned."); }
-
 function approveHistoryEntry(kidKey, dateKey, idx) {
   const k = state.kids[kidKey];
   const entry = k.history?.[dateKey]?.entries?.[idx];
-  if (!entry || entry.status !== "pending") return;
+  if (!entry || entry.status === "approved") return;
   entry.status = "approved";
-  k.bank += entry.pts || 0;
-  k.history[dateKey].approvedPts = (k.history[dateKey].approvedPts || 0) + (entry.pts || 0);
-  k.history[dateKey].bankAfter = k.bank;
-  if (k.submissions[entry.id]?.status === "pending") {
-    k.submissions[entry.id].status = "approved";
-  }
-  save(); render(); toast(`Approved +${entry.pts} pts from ${dateKey}!`);
+  k.bank += Number(entry.pts) || 0;
+  recalcDayRecord(kidKey, dateKey);
+  save(); render(); toast(`Approved +${entry.pts} pts (${dateKey})!`);
 }
 function rejectHistoryEntry(kidKey, dateKey, idx) {
   const k = state.kids[kidKey];
   const rec = k.history?.[dateKey];
   const entry = rec?.entries?.[idx];
-  if (!entry || entry.status !== "pending") return;
+  if (!entry) return;
+  if (entry.status === "approved") k.bank -= Number(entry.pts) || 0;
+  entry.status = "rejected";
+  recalcDayRecord(kidKey, dateKey);
+  save(); render(); toast(`Marked rejected (${dateKey}).`);
+}
+
+function openEditEntryModal(kidKey, dateKey, idx) {
+  const entry = state.kids[kidKey].history?.[dateKey]?.entries?.[idx];
+  if (!entry) return;
+  editCtx = { kidKey, dateKey, idx };
+  document.getElementById("editEntryTitle").textContent = entry.title;
+  document.getElementById("editEntryMeta").textContent = `${state.kids[kidKey].name} · ${dateKey}`;
+  document.getElementById("editEntryPts").value = entry.pts || 0;
+  document.getElementById("editEntryStatus").value = entry.status || "approved";
+  document.getElementById("editEntryTime").value = entry.loggedTime || "";
+  document.getElementById("editEntryModal").classList.remove("hidden");
+}
+function closeEditEntryModal() { editCtx = null; document.getElementById("editEntryModal").classList.add("hidden"); }
+function saveEditedEntry() {
+  if (!editCtx) return;
+  const { kidKey, dateKey, idx } = editCtx;
+  const k = state.kids[kidKey];
+  const entry = k.history?.[dateKey]?.entries?.[idx];
+  if (!entry) return;
+  const oldApproved = entry.status === "approved" ? (Number(entry.pts) || 0) : 0;
+  const newPts = Math.max(0, Number(document.getElementById("editEntryPts").value) || 0);
+  const newStatus = document.getElementById("editEntryStatus").value;
+  const newTime = document.getElementById("editEntryTime").value;
+  const newApproved = newStatus === "approved" ? newPts : 0;
+  k.bank += (newApproved - oldApproved);
+  entry.pts = newPts;
+  entry.status = newStatus;
+  if (newTime) entry.loggedTime = newTime; else delete entry.loggedTime;
+  recalcDayRecord(kidKey, dateKey);
+  save(); closeEditEntryModal(); render(); toast("Entry updated & bank adjusted!");
+}
+function deleteEditedEntry() {
+  if (!editCtx) return;
+  const { kidKey, dateKey, idx } = editCtx;
+  const k = state.kids[kidKey];
+  const rec = k.history?.[dateKey];
+  const entry = rec?.entries?.[idx];
+  if (!entry) return;
+  if (entry.status === "approved") k.bank -= Number(entry.pts) || 0;
   rec.entries.splice(idx, 1);
-  if (k.submissions[entry.id]?.status === "pending") {
-    delete k.submissions[entry.id];
-  }
-  save(); render(); toast(`Rejected entry from ${dateKey}.`);
+  recalcDayRecord(kidKey, dateKey);
+  save(); closeEditEntryModal(); render(); toast("Entry deleted.");
 }
 
 function approveRed(kidKey, redId) { const k = state.kids[kidKey]; const r = k.redemptions.find(x => x.id === redId); if (!r || k.bank < r.cost) return; k.bank -= r.cost; r.status = "approved"; save(); render(); }
@@ -889,7 +969,6 @@ function importHistory(evt) {
       for (const key of ["kid", "teen"]) {
         state.kids[key].history = { ...state.kids[key].history, ...inc.kids[key].history };
         if ((inc.kids[key].bank || 0) > (state.kids[key].bank || 0)) state.kids[key].bank = inc.kids[key].bank;
-        if (Object.keys(inc.kids[key].submissions || {}).length) state.kids[key].submissions = { ...state.kids[key].submissions, ...inc.kids[key].submissions };
       }
       save(); render(); toast("Merged backup!");
     } catch { toast("Invalid JSON file."); }
@@ -897,7 +976,7 @@ function importHistory(evt) {
   reader.readAsText(file); evt.target.value = "";
 }
 
-function renderHistoryBlock(kidKey, datesId, detailId, selectedRef, setSelected) {
+function renderHistoryBlock(kidKey, datesId, detailId, selectedRef, setSelected, allowEdit) {
   const hist = state.kids[kidKey].history || {};
   const dates = Object.keys(hist).sort().reverse();
   const activeDate = selectedRef && hist[selectedRef] ? selectedRef : dates[0];
@@ -906,22 +985,32 @@ function renderHistoryBlock(kidKey, datesId, detailId, selectedRef, setSelected)
   document.getElementById(datesId).innerHTML = dates.length ? dates.map(d => {
     const rec = hist[d];
     return `<button type="button" class="day-btn ${d === activeDate ? "active" : ""}" onclick="selectHistoryDate('${kidKey}','${d}')"><span>${d}</span><span class="chip">${rec.approvedPts || 0} pts</span></button>`;
-  }).join("") : `<div class="task-sub">No previous days archived yet.</div>`;
+  }).join("") : `<div class="task-sub">No previous days saved yet.</div>`;
 
   if (!activeDate) { document.getElementById(detailId).innerHTML = ""; return; }
   const rec = hist[activeDate];
-  const rows = (rec.entries || []).map(e => `<tr><td>${e.title}</td><td>${e.loggedTime ? format12h(e.loggedTime) : "Habit"}</td><td><strong>${e.pts} pts</strong></td><td><span class="chip ${e.status === "approved" ? "ok" : "warn"}">${e.status}</span></td></tr>`).join("");
+  const rows = (rec.entries || []).map((e, idx) => `
+    <tr>
+      <td>${e.title}</td>
+      <td>${e.loggedTime ? format12h(e.loggedTime) : "Habit"}</td>
+      <td><strong>${e.pts} pts</strong></td>
+      <td><span class="chip ${e.status === "approved" ? "ok" : e.status === "rejected" ? "late" : "warn"}">${e.status}</span></td>
+      ${allowEdit ? `<td><button type="button" class="btn btn-sm btn-secondary" onclick="openEditEntryModal('${kidKey}','${activeDate}',${idx})">Edit</button></td>` : ""}
+    </tr>`).join("");
   document.getElementById(detailId).innerHTML = `
     <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
       <strong>Date: ${activeDate} (${rec.mode || "weekday"})</strong>
-      <span class="chip">Approved: ${rec.approvedPts || 0} pts · Wake: ${rec.wakeTime || "—"} · Bank: ${rec.bankAfter ?? "—"}</span>
+      <span class="chip">Approved: ${rec.approvedPts || 0} pts · Wake: ${rec.wakeTime || "—"}</span>
     </div>
-    <table class="audit"><thead><tr><th>Entry</th><th>Time</th><th>Points</th><th>Status</th></tr></thead><tbody>${rows || `<tr><td colspan="4">No entries</td></tr>`}</tbody></table>
+    <table class="audit">
+      <thead><tr><th>Entry</th><th>Time</th><th>Points</th><th>Status</th>${allowEdit ? "<th>Action</th>" : ""}</tr></thead>
+      <tbody>${rows || `<tr><td colspan="${allowEdit ? 5 : 4}">No entries</td></tr>`}</tbody>
+    </table>
   `;
 }
 function selectHistoryDate(kidKey, d) {
   if (view === "parent") selectedParentHistoryDate = d;
-  else selectedKidHistoryDate = d;
+  else { selectedKidHistoryDate = d; viewingDate = d; }
   render();
 }
 function setHistoryKid(k) { historyKid = k; selectedParentHistoryDate = null; render(); }
@@ -932,22 +1021,19 @@ function countAllPending() {
   let c = 0;
   for (const key of ["kid", "teen"]) {
     const k = state.kids[key];
-    const activeIds = new Set(Object.keys(k.submissions || {}).filter(id => k.submissions[id].status === "pending"));
-    c += activeIds.size;
     c += k.redemptions.filter(r => r.status === "pending").length;
     for (const rec of Object.values(k.history || {})) {
-      for (const e of (rec.entries || [])) {
-        if (e.status === "pending" && !activeIds.has(e.id)) c += 1;
-      }
+      for (const e of (rec.entries || [])) if (e.status === "pending") c += 1;
     }
   }
   return c;
 }
 
 function render() {
-  const schedInfo = resolveScheduleMode(todayKey());
-  document.getElementById("wrdsbBanner").textContent = schedInfo.label;
-  document.getElementById("dashDate").textContent = todayKey();
+  const tKey = todayKey();
+  const schedInfo = resolveScheduleMode(tKey);
+  document.getElementById("wrdsbBanner").textContent = `${tKey} · ${schedInfo.label}`;
+  document.getElementById("dashDate").textContent = tKey;
   document.body.classList.remove("mode-kid", "mode-teen", "mode-parent");
   document.body.classList.add(view === "parent" ? "mode-parent" : activeKid === "teen" ? "mode-teen" : "mode-kid");
 
@@ -962,18 +1048,18 @@ function render() {
 
   if (view === "dashboard") {
     document.getElementById("dashboardCards").innerHTML = ["kid", "teen"].map(key => {
-      const k = state.kids[key]; const t = getTotals(key); const info = resolveScheduleMode(k.lastDate || todayKey());
-      return `<div class="profile-tile"><strong>${key === "kid" ? "☀️" : "🌙"} ${k.name}</strong><span class="task-sub">Sheet: ${k.lastDate} · ${info.label}</span><div>Bank: <strong>${k.bank} pts</strong> · Today: <strong>${t.approved} pts</strong></div><span class="task-sub">Pending: ${t.pending} pts · Wake: ${t.wakeLogged || "--:--"}</span></div>`;
+      const k = state.kids[key]; const t = getDayTotals(key, tKey);
+      return `<div class="profile-tile"><strong>${key === "kid" ? "☀️" : "🌙"} ${k.name}</strong><span class="task-sub">Today: ${tKey} · ${schedInfo.label}</span><div>Bank: <strong>${k.bank} pts</strong> · Today: <strong>${t.approved} pts</strong></div><span class="task-sub">Pending: ${t.pending} pts · Wake: ${t.wakeLogged || "--:--"}</span></div>`;
     }).join("");
     return;
   }
 
   if (view === "kid" && activeKid) {
-    const k = state.kids[activeKid]; const info = resolveScheduleMode(k.lastDate || todayKey());
-    const sched = k.schedules[info.mode] || k.schedules.weekday; const t = getTotals(activeKid);
+    const k = state.kids[activeKid]; const info = resolveScheduleMode(viewingDate);
+    const sched = k.schedules[info.mode] || k.schedules.weekday; const t = getDayTotals(activeKid, viewingDate);
     document.getElementById("headerTitle").textContent = `✦ ${k.name.toUpperCase()} — QUEST TRACK`;
-    document.getElementById("headerSub").textContent = `Active Sheet: ${k.lastDate} · ${info.label}`;
-    document.getElementById("activeSheetChip").textContent = `Viewing: ${k.lastDate}`;
+    document.getElementById("headerSub").textContent = `Viewing: ${viewingDate} · ${info.label}`;
+    document.getElementById("kidViewingDatePicker").value = viewingDate;
     document.getElementById("scheduleReasonChip").textContent = info.label;
     document.getElementById("schedModeLabel").textContent = info.mode === "weekend" ? "Holiday / Weekend" : "Weekday";
     document.getElementById("kidNameInput").value = k.name;
@@ -987,19 +1073,20 @@ function render() {
     document.getElementById("bankChip").textContent = `${k.bank} pts available`;
 
     document.getElementById("scheduleList").innerHTML = sched.map(task => {
-      const sub = k.submissions[task.id]; const status = sub?.status || "none";
-      return `<div class="task-card ${status}"><div class="task-top"><div><div class="task-meta">${task.icon} Base ${task.baseTime} · ${task.pts} pts</div><div class="task-title">${task.title}</div><div class="task-sub">${sub?.loggedTime ? `Logged ${format12h(sub.loggedTime)} (${sub.earnedPts} pts)` : "Tap to log with dial"}</div></div><button type="button" class="btn btn-sm" ${status === "approved" ? "disabled" : ""} onclick="openTimeModal('${task.id}')">${status === "approved" ? "✓ Done" : "Dial"}</button></div></div>`;
+      const sub = getEntryForDate(activeKid, viewingDate, task.id); const status = sub?.status || "none";
+      return `<div class="task-card ${status}"><div class="task-top"><div><div class="task-meta">${task.icon} Base ${task.baseTime} · ${task.pts} pts</div><div class="task-title">${task.title}</div><div class="task-sub">${sub?.loggedTime ? `Logged ${format12h(sub.loggedTime)} (${sub.pts} pts · ${sub.status})` : "Tap to log with dial"}</div></div><button type="button" class="btn btn-sm" onclick="openTimeModal('${task.id}')">${status === "approved" ? "Re-log" : "Dial"}</button></div></div>`;
     }).join("");
 
-    document.getElementById("habitChip").textContent = `${k.habits.filter(h => k.submissions[h.id]?.status === "approved").length}/${k.habits.length}`;
+    const approvedHabits = k.habits.filter(h => getEntryForDate(activeKid, viewingDate, h.id)?.status === "approved").length;
+    document.getElementById("habitChip").textContent = `${approvedHabits}/${k.habits.length}`;
     document.getElementById("habitList").innerHTML = k.habits.map(h => {
-      const sub = k.submissions[h.id]; const status = sub?.status || "none";
+      const sub = getEntryForDate(activeKid, viewingDate, h.id); const status = sub?.status || "none";
       return `<div class="task-card ${status}"><div class="task-top"><div><div class="task-title">${h.icon} ${h.title}</div><div class="task-sub">+${h.pts} pts</div></div><button type="button" class="btn btn-sm ${status === "approved" ? "btn-approve" : "btn-secondary"}" ${status === "approved" ? "disabled" : ""} onclick="toggleHabit('${h.id}',${h.pts},'${h.title.replace(/'/g,"\\'")}')">${status === "approved" ? "✓ Approved" : status === "pending" ? "Pending" : "Submit"}</button></div></div>`;
     }).join("");
 
     const histDays = Object.keys(k.history || {});
     document.getElementById("kidHistoryCount").textContent = `${histDays.length} saved days`;
-    renderHistoryBlock(activeKid, "kidHistoryDates", "kidHistoryDetail", selectedKidHistoryDate, d => selectedKidHistoryDate = d);
+    renderHistoryBlock(activeKid, "kidHistoryDates", "kidHistoryDetail", viewingDate, d => selectedKidHistoryDate = d, false);
 
     document.getElementById("rewardList").innerHTML = REWARDS.map(r => `<div class="profile-tile"><strong>${r.icon} ${r.title}</strong><span class="task-sub">${r.cost} pts</span><button type="button" class="btn btn-sm" ${k.bank < r.cost ? "disabled" : ""} onclick="requestReward('${r.id}')">Request</button></div>`).join("");
     return;
@@ -1007,7 +1094,7 @@ function render() {
 
   if (view === "parent") {
     document.getElementById("headerTitle").textContent = "✦ PARENT CONSOLE";
-    document.getElementById("headerSub").textContent = `Today: ${todayKey()} · ${schedInfo.label}`;
+    document.getElementById("headerSub").textContent = `Today: ${tKey} · ${schedInfo.label}`;
 
     document.getElementById("weekendDowPicks").innerHTML = DOW_LABELS.map((lbl, idx) => `<button type="button" class="dow-pill ${(state.weekendDays || [0,6]).includes(idx) ? "active" : ""}" onclick="toggleWeekendDow(${idx})">${lbl}</button>`).join("");
     document.getElementById("ovAutoBtn").classList.toggle("active", state.scheduleOverride === "auto");
@@ -1017,17 +1104,9 @@ function render() {
     const queue = [];
     for (const key of ["kid", "teen"]) {
       const k = state.kids[key];
-      const allSched = [...k.schedules.weekday, ...k.schedules.weekend];
-      const activePendingIds = new Set();
-      for (const [id, sub] of Object.entries(k.submissions)) {
-        if (sub.status !== "pending") continue;
-        activePendingIds.add(id);
-        const item = allSched.find(x => x.id === id) || k.habits.find(x => x.id === id);
-        queue.push(`<div class="queue-card"><div><strong>${k.name}</strong> · ${item?.title || id} (${sub.earnedPts} pts)</div><div style="display:flex;gap:8px;"><button class="btn btn-sm btn-approve" onclick="approveSub('${key}','${id}')">Approve</button><button class="btn btn-sm btn-reject" onclick="rejectSub('${key}','${id}')">Reject</button></div></div>`);
-      }
       for (const [dateKey, rec] of Object.entries(k.history || {})) {
         (rec.entries || []).forEach((e, idx) => {
-          if (e.status !== "pending" || activePendingIds.has(e.id)) return;
+          if (e.status !== "pending") return;
           queue.push(`<div class="queue-card"><div><span class="chip warn">${dateKey}</span> <strong>${k.name}</strong> · ${e.title}${e.loggedTime ? ` (${format12h(e.loggedTime)})` : ""} (${e.pts} pts)</div><div style="display:flex;gap:8px;"><button class="btn btn-sm btn-approve" onclick="approveHistoryEntry('${key}','${dateKey}',${idx})">Approve</button><button class="btn btn-sm btn-reject" onclick="rejectHistoryEntry('${key}','${dateKey}',${idx})">Reject</button></div></div>`);
         });
       }
@@ -1039,7 +1118,7 @@ function render() {
 
     document.getElementById("histKidBtn").className = `btn btn-sm ${historyKid === "kid" ? "" : "btn-secondary"}`;
     document.getElementById("histTeenBtn").className = `btn btn-sm ${historyKid === "teen" ? "" : "btn-secondary"}`;
-    renderHistoryBlock(historyKid, "parentHistoryDates", "parentHistoryDetail", selectedParentHistoryDate, d => selectedParentHistoryDate = d);
+    renderHistoryBlock(historyKid, "parentHistoryDates", "parentHistoryDetail", selectedParentHistoryDate, d => selectedParentHistoryDate = d, true);
 
     document.getElementById("cfgKidBtn").className = `btn btn-sm ${configKid === "kid" ? "" : "btn-secondary"}`;
     document.getElementById("cfgTeenBtn").className = `btn btn-sm ${configKid === "teen" ? "" : "btn-secondary"}`;
@@ -1054,4 +1133,3 @@ pullCloudState(false);
 </script>
 </body>
 </html>
-```
