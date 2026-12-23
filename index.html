@@ -1,3 +1,6 @@
+Here is the complete `index.html` (`habitQuestV9`) with the **history pending-approval fix** wired in, so items like Shamith's `2026-12-22` pending **Dinner & quick tidy** (`ts7`) appear in the **Parent Approval Queue** and in the **Parent (`1`)** badge—and can be approved or rejected directly from there[cite: 6, 15].
+
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -63,7 +66,6 @@
     padding-bottom: 10px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
   }
 
-  /* Modern Account Switcher Sheet */
   .switcher-shell { max-width: 720px; margin: 12px auto; }
   .profile-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px; }
   .profile-tile {
@@ -381,7 +383,6 @@ const LEGACY_KEYS = ["habitQuestV8", "habitQuestV7", "habitQuestV6"];
 const CLOUD_DB_URL = "https://personaltracker-95b63-default-rtdb.firebaseio.com";
 const FAMILY_KEY = "sortur-family-7x9k";
 
-// Official WRDSB 2026-2027 non-instructional / holiday dates (YYYY-MM-DD)
 const WRDSB_HOLIDAYS = {
   "2026-09-02": "WRDSB PA Day", "2026-09-03": "WRDSB PA Day", "2026-09-07": "Labour Day",
   "2026-10-12": "Thanksgiving", "2026-10-26": "WRDSB PA Day",
@@ -480,8 +481,7 @@ function todayKey() {
 }
 function isSummerBreak(dateStr) {
   const [y, m, d] = dateStr.split("-").map(Number);
-  if (y === 2026 && m === 7) return true;
-  if (y === 2026 && m === 8) return true;
+  if (y === 2026 && (m === 7 || m === 8)) return true;
   if (y === 2027 && m === 6 && d >= 30) return true;
   return false;
 }
@@ -514,10 +514,7 @@ function computeAdjustedPts(basePts, baseTime, loggedTime) {
 function makeSeedState() {
   const seedHistoryKid = {
     "2026-12-22": {
-      mode: "weekend",
-      approvedPts: 29,
-      wakeTime: "08:00",
-      bankAfter: 29,
+      mode: "weekend", approvedPts: 29, wakeTime: "08:00", bankAfter: 29,
       entries: [
         { id: "kw1", title: "Holiday wake up & make bed", kind: "timed", loggedTime: "08:00", pts: 5, status: "approved" },
         { id: "kw2", title: "Leisurely breakfast & brush teeth", kind: "timed", loggedTime: "09:00", pts: 4, status: "approved" },
@@ -529,10 +526,7 @@ function makeSeedState() {
   };
   const seedHistoryTeen = {
     "2026-12-22": {
-      mode: "weekday",
-      approvedPts: 7,
-      wakeTime: "08:30",
-      bankAfter: 7,
+      mode: "weekday", approvedPts: 7, wakeTime: "08:30", bankAfter: 7,
       entries: [
         { id: "ts1", title: "Wake up on time (no snooze)", kind: "timed", loggedTime: "08:30", pts: 1, status: "approved" },
         { id: "ts2", title: "Healthy breakfast & water", kind: "timed", loggedTime: "09:15", pts: 1, status: "approved" },
@@ -542,25 +536,20 @@ function makeSeedState() {
     }
   };
   return {
-    parentPin: "1234",
-    weekendDays: [0, 6],
-    scheduleOverride: "auto",
+    parentPin: "1234", weekendDays: [0, 6], scheduleOverride: "auto",
     kids: {
       kid: {
         name: "Tim", pin: "1111", lastDate: todayKey(), bank: 29,
         schedules: { weekday: BASE_SCHEDULES.kid.weekday.map(x => ({ ...x })), weekend: BASE_SCHEDULES.kid.weekend.map(x => ({ ...x })) },
         habits: BASE_HABITS.kid.map(x => ({ ...x })),
-        submissions: {},
-        history: seedHistoryKid,
-        redemptions: []
+        submissions: {}, history: seedHistoryKid, redemptions: []
       },
       teen: {
         name: "Sortik31", pin: "2222", lastDate: todayKey(), bank: 7,
         schedules: { weekday: BASE_SCHEDULES.teen.weekday.map(x => ({ ...x })), weekend: BASE_SCHEDULES.teen.weekend.map(x => ({ ...x })) },
         habits: BASE_HABITS.teen.map(x => ({ ...x })),
         submissions: { ts7: { status: "pending", loggedTime: "21:12", earnedPts: 1 } },
-        history: seedHistoryTeen,
-        redemptions: []
+        history: seedHistoryTeen, redemptions: []
       }
     }
   };
@@ -574,7 +563,6 @@ function normalizeState(raw) {
     const def = base.kids[key];
     const inc = raw.kids[key] || {};
     const history = { ...def.history, ...(inc.history || {}) };
-    // Migrate legacy V7/V8 2026-12-22 submissions into history if missing
     if (!history["2026-12-22"] && inc.submissions && Object.keys(inc.submissions).length) {
       const entries = Object.entries(inc.submissions).map(([id, s]) => ({
         id, title: id, kind: s.loggedTime ? "timed" : "habit", loggedTime: s.loggedTime, pts: s.earnedPts || 0, status: s.status || "approved"
@@ -649,7 +637,6 @@ async function pullCloudState(showToast = false) {
     if (remote && remote.data && remote.data.kids) {
       isPulling = true;
       const incoming = normalizeState(remote.data);
-      // Preserve non-zero local banks if remote is blank
       for (const k of ["kid", "teen"]) {
         if ((incoming.kids[k].bank || 0) === 0 && (state.kids[k].bank || 0) > 0) {
           incoming.kids[k].bank = state.kids[k].bank;
@@ -699,7 +686,6 @@ function saveKidName() {
   state.kids[activeKid].name = document.getElementById("kidNameInput").value.trim() || state.kids[activeKid].name;
   save(); render(); toast("Name saved!");
 }
-
 function toggleWeekendDow(dow) {
   const set = new Set(state.weekendDays || [0, 6]);
   if (set.has(dow)) set.delete(dow); else set.add(dow);
@@ -713,7 +699,7 @@ function getTotals(key) {
   const { mode } = resolveScheduleMode(k.lastDate || todayKey());
   const sched = k.schedules[mode] || k.schedules.weekday;
   let approved = 0, pending = 0;
-  for (const [id, sub] of Object.entries(k.submissions || {})) {
+  for (const [, sub] of Object.entries(k.submissions || {})) {
     if (sub.status === "approved") approved += sub.earnedPts || 0;
     if (sub.status === "pending") pending += sub.earnedPts || 0;
   }
@@ -846,6 +832,32 @@ function approveSub(kidKey, id) {
   save(); render(); toast(`Approved +${sub.earnedPts} pts!`);
 }
 function rejectSub(kidKey, id) { delete state.kids[kidKey].submissions[id]; save(); render(); toast("Returned."); }
+
+function approveHistoryEntry(kidKey, dateKey, idx) {
+  const k = state.kids[kidKey];
+  const entry = k.history?.[dateKey]?.entries?.[idx];
+  if (!entry || entry.status !== "pending") return;
+  entry.status = "approved";
+  k.bank += entry.pts || 0;
+  k.history[dateKey].approvedPts = (k.history[dateKey].approvedPts || 0) + (entry.pts || 0);
+  k.history[dateKey].bankAfter = k.bank;
+  if (k.submissions[entry.id]?.status === "pending") {
+    k.submissions[entry.id].status = "approved";
+  }
+  save(); render(); toast(`Approved +${entry.pts} pts from ${dateKey}!`);
+}
+function rejectHistoryEntry(kidKey, dateKey, idx) {
+  const k = state.kids[kidKey];
+  const rec = k.history?.[dateKey];
+  const entry = rec?.entries?.[idx];
+  if (!entry || entry.status !== "pending") return;
+  rec.entries.splice(idx, 1);
+  if (k.submissions[entry.id]?.status === "pending") {
+    delete k.submissions[entry.id];
+  }
+  save(); render(); toast(`Rejected entry from ${dateKey}.`);
+}
+
 function approveRed(kidKey, redId) { const k = state.kids[kidKey]; const r = k.redemptions.find(x => x.id === redId); if (!r || k.bank < r.cost) return; k.bank -= r.cost; r.status = "approved"; save(); render(); }
 function rejectRed(kidKey, redId) { const r = state.kids[kidKey].redemptions.find(x => x.id === redId); if (r) r.status = "rejected"; save(); render(); }
 
@@ -916,6 +928,22 @@ function setHistoryKid(k) { historyKid = k; selectedParentHistoryDate = null; re
 function setConfigKid(k) { configKid = k; render(); }
 function setConfigDay(d) { configDay = d; render(); }
 
+function countAllPending() {
+  let c = 0;
+  for (const key of ["kid", "teen"]) {
+    const k = state.kids[key];
+    const activeIds = new Set(Object.keys(k.submissions || {}).filter(id => k.submissions[id].status === "pending"));
+    c += activeIds.size;
+    c += k.redemptions.filter(r => r.status === "pending").length;
+    for (const rec of Object.values(k.history || {})) {
+      for (const e of (rec.entries || [])) {
+        if (e.status === "pending" && !activeIds.has(e.id)) c += 1;
+      }
+    }
+  }
+  return c;
+}
+
 function render() {
   const schedInfo = resolveScheduleMode(todayKey());
   document.getElementById("wrdsbBanner").textContent = schedInfo.label;
@@ -923,12 +951,7 @@ function render() {
   document.body.classList.remove("mode-kid", "mode-teen", "mode-parent");
   document.body.classList.add(view === "parent" ? "mode-parent" : activeKid === "teen" ? "mode-teen" : "mode-kid");
 
-  let pendingCount = 0;
-  for (const key of ["kid", "teen"]) {
-    pendingCount += Object.values(state.kids[key].submissions).filter(s => s.status === "pending").length;
-    pendingCount += state.kids[key].redemptions.filter(r => r.status === "pending").length;
-  }
-  document.getElementById("pendingTotal").textContent = pendingCount;
+  document.getElementById("pendingTotal").textContent = countAllPending();
   document.getElementById("loginKidName").textContent = state.kids.kid.name;
   document.getElementById("loginTeenName").textContent = state.kids.teen.name;
 
@@ -995,10 +1018,18 @@ function render() {
     for (const key of ["kid", "teen"]) {
       const k = state.kids[key];
       const allSched = [...k.schedules.weekday, ...k.schedules.weekend];
+      const activePendingIds = new Set();
       for (const [id, sub] of Object.entries(k.submissions)) {
         if (sub.status !== "pending") continue;
+        activePendingIds.add(id);
         const item = allSched.find(x => x.id === id) || k.habits.find(x => x.id === id);
         queue.push(`<div class="queue-card"><div><strong>${k.name}</strong> · ${item?.title || id} (${sub.earnedPts} pts)</div><div style="display:flex;gap:8px;"><button class="btn btn-sm btn-approve" onclick="approveSub('${key}','${id}')">Approve</button><button class="btn btn-sm btn-reject" onclick="rejectSub('${key}','${id}')">Reject</button></div></div>`);
+      }
+      for (const [dateKey, rec] of Object.entries(k.history || {})) {
+        (rec.entries || []).forEach((e, idx) => {
+          if (e.status !== "pending" || activePendingIds.has(e.id)) return;
+          queue.push(`<div class="queue-card"><div><span class="chip warn">${dateKey}</span> <strong>${k.name}</strong> · ${e.title}${e.loggedTime ? ` (${format12h(e.loggedTime)})` : ""} (${e.pts} pts)</div><div style="display:flex;gap:8px;"><button class="btn btn-sm btn-approve" onclick="approveHistoryEntry('${key}','${dateKey}',${idx})">Approve</button><button class="btn btn-sm btn-reject" onclick="rejectHistoryEntry('${key}','${dateKey}',${idx})">Reject</button></div></div>`);
+        });
       }
       for (const r of k.redemptions) {
         if (r.status === "pending") queue.push(`<div class="queue-card"><div><strong>${k.name}</strong> · Reward: ${r.title} (-${r.cost} pts)</div><div style="display:flex;gap:8px;"><button class="btn btn-sm btn-approve" onclick="approveRed('${key}','${r.id}')">Approve</button><button class="btn btn-sm btn-reject" onclick="rejectRed('${key}','${r.id}')">Decline</button></div></div>`);
@@ -1023,3 +1054,4 @@ pullCloudState(false);
 </script>
 </body>
 </html>
+```
