@@ -3,18 +3,17 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Habit Quest — Rotary Dial, Dashboard & Cloud Sync</title>
+<title>Habit Quest — WRDSB Auto-Schedule, History & Modern Switcher</title>
 <style>
   :root {
-    --bg: #eef2f7;
+    --bg: #f1f5f9;
     --card: #ffffff;
     --ink: #0f172a;
     --muted: #526071;
-    --border: #cbd5e1;
+    --border: #e2e8f0;
     --primary: #0f766e;
     --primary-soft: #ccfbf1;
     --accent: #f97316;
-    --accent-soft: #ffedd5;
     --gold: #eab308;
     --warn: #d97706;
     --warn-soft: #fef3c7;
@@ -22,92 +21,82 @@
     --danger: #dc2626;
     --header-bg: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
   }
-
   body.mode-teen {
-    --bg: #f3f0ff;
-    --primary: #4f46e5;
-    --primary-soft: #e0e7ff;
-    --accent: #ec4899;
-    --accent-soft: #fce7f3;
+    --primary: #4f46e5; --primary-soft: #e0e7ff; --accent: #ec4899;
     --header-bg: linear-gradient(135deg, #1e1b4b 0%, #4338ca 100%);
   }
-
   body.mode-parent {
-    --bg: #f1f5f9;
-    --primary: #334155;
-    --primary-soft: #e2e8f0;
-    --accent: #0284c7;
-    --accent-soft: #e0f2fe;
+    --primary: #334155; --primary-soft: #e2e8f0; --accent: #0284c7;
     --header-bg: linear-gradient(135deg, #0f172a 0%, #334155 100%);
   }
 
   * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-  body { margin: 0; background: var(--bg); color: var(--ink); padding: 16px; transition: background 0.25s ease; }
-  .wrap { max-width: 1060px; margin: 0 auto; }
+  body { margin: 0; background: var(--bg); color: var(--ink); padding: 16px; }
+  .wrap { max-width: 1080px; margin: 0 auto; }
 
   header {
-    background: var(--header-bg); color: #fff; border-radius: 20px;
-    padding: 20px 22px; display: flex; flex-wrap: wrap; gap: 16px;
+    background: var(--header-bg); color: #fff; border-radius: 22px;
+    padding: 20px 24px; display: flex; flex-wrap: wrap; gap: 14px;
     align-items: center; justify-content: space-between; margin-bottom: 16px;
-    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.14);
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16);
   }
   .brand { display: flex; align-items: center; gap: 14px; }
   .mode-orb {
     width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center;
-    font-size: 1.7rem; background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.28);
+    font-size: 1.65rem; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28);
   }
-  h1 { margin: 0; font-size: 1.4rem; }
-  .subtitle { color: rgba(255, 255, 255, 0.85); font-size: 0.9rem; margin-top: 3px; }
-
+  h1 { margin: 0; font-size: 1.35rem; }
+  .subtitle { color: rgba(255,255,255,0.88); font-size: 0.88rem; margin-top: 3px; }
   .top-actions { display: flex; flex-wrap: wrap; gap: 8px; }
   .pill-btn {
-    border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.14);
-    color: #fff; padding: 8px 13px; border-radius: 999px; font-weight: 700; cursor: pointer; font-size: 0.86rem;
+    border: 1px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.14);
+    color: #fff; padding: 8px 14px; border-radius: 999px; font-weight: 700; cursor: pointer; font-size: 0.85rem;
   }
   .pill-btn.solid { background: #fff; color: var(--ink); border-color: #fff; }
 
   .panel {
-    background: var(--card); border: 2px solid var(--border); border-radius: 18px; padding: 18px; margin-bottom: 16px;
+    background: var(--card); border: 1.5px solid var(--border); border-radius: 20px;
+    padding: 18px; margin-bottom: 16px; box-shadow: 0 4px 14px rgba(15,23,42,0.04);
   }
   .panel h2 {
-    margin: 0 0 14px; font-size: 1.08rem; border-bottom: 2px solid #f1f5f9;
+    margin: 0 0 14px; font-size: 1.06rem; border-bottom: 1.5px solid #f1f5f9;
     padding-bottom: 10px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
   }
 
-  .login-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
-  .login-card {
-    border: 2px solid #e2e8f0; border-radius: 16px; padding: 16px; background: #f8fafc;
-    display: flex; flex-direction: column; gap: 10px;
+  /* Modern Account Switcher Sheet */
+  .switcher-shell { max-width: 720px; margin: 12px auto; }
+  .profile-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .profile-tile {
+    border: 2px solid var(--border); border-radius: 18px; padding: 16px; background: #f8fafc;
+    cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: 6px; transition: all 0.15s ease;
   }
-  .login-head { display: flex; align-items: center; gap: 10px; }
-  .avatar { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; font-size: 1.45rem; background: var(--primary-soft); }
-  .pin-row { display: flex; gap: 8px; }
-  .pin-input { flex: 1; border: 2px solid #cbd5e1; border-radius: 10px; padding: 8px 10px; font-weight: 700; background: #fff; }
-  .emoji-picks { display: flex; gap: 6px; flex-wrap: wrap; }
-  .emoji-chip { border: 1.5px solid #cbd5e1; background: #fff; border-radius: 999px; padding: 4px 9px; cursor: pointer; }
+  .profile-tile:hover, .profile-tile.active { border-color: var(--primary); background: var(--primary-soft); transform: translateY(-1px); }
+  .profile-tile .ico { font-size: 1.7rem; }
+  .pin-pad { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .pin-pad input {
+    flex: 1; min-width: 180px; border: 2px solid #cbd5e1; border-radius: 12px;
+    padding: 11px 14px; font-size: 1rem; font-weight: 700;
+  }
 
-  .kid-bar {
+  .bar-strip {
     display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
-    background: var(--card); border: 2px solid var(--border); border-radius: 16px; padding: 12px 16px; margin-bottom: 16px;
+    background: var(--card); border: 1.5px solid var(--border); border-radius: 18px; padding: 12px 16px; margin-bottom: 16px;
   }
-  .name-box { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  .name-box input, select { border: 2px solid #cbd5e1; border-radius: 10px; padding: 7px 10px; font-weight: 700; background: #fff; }
-
   .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
-  .stat { background: var(--card); border: 2px solid var(--border); border-radius: 16px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
-  .stat-ico { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; font-size: 1.25rem; background: var(--primary-soft); flex-shrink: 0; }
-  .stat .num { font-size: 1.45rem; font-weight: 800; line-height: 1.1; }
-  .stat .lbl { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+  .stat { background: var(--card); border: 1.5px solid var(--border); border-radius: 18px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+  .stat-ico { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; font-size: 1.25rem; background: var(--primary-soft); }
+  .stat .num { font-size: 1.4rem; font-weight: 800; line-height: 1.1; }
+  .stat .lbl { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; font-weight: 700; }
 
-  .progress-wrap { background: var(--card); border: 2px solid var(--border); border-radius: 16px; padding: 14px 18px; margin-bottom: 16px; }
-  .bar-bg { height: 15px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 10px; }
+  .progress-wrap { background: var(--card); border: 1.5px solid var(--border); border-radius: 18px; padding: 14px 18px; margin-bottom: 16px; }
+  .bar-bg { height: 14px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 8px; }
   .bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--primary), var(--accent), var(--gold)); transition: width 0.25s ease; }
 
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
 
   .task-card {
-    border: 2px solid #e2e8f0; border-radius: 14px; padding: 11px 12px; margin-bottom: 9px;
+    border: 1.5px solid var(--border); border-radius: 15px; padding: 11px 13px; margin-bottom: 9px;
     background: #f8fafc; display: flex; flex-direction: column; gap: 8px;
   }
   .task-card.pending { background: var(--warn-soft); border-color: #fcd34d; }
@@ -116,71 +105,55 @@
   .task-meta { font-size: 0.78rem; font-weight: 800; color: var(--primary); }
   .task-title { font-weight: 700; font-size: 0.94rem; }
   .task-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
-  .task-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 
-  .chip { font-size: 0.75rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); white-space: nowrap; }
+  .chip { font-size: 0.75rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); white-space: nowrap; }
   .chip.warn { background: var(--warn-soft); color: #92400e; }
   .chip.ok { background: #dcfce7; color: #166534; }
   .chip.late { background: #fee2e2; color: #991b1b; }
 
-  .btn { border: none; border-radius: 10px; padding: 7px 11px; font-weight: 700; cursor: pointer; background: var(--accent); color: #fff; font-size: 0.83rem; }
+  .btn { border: none; border-radius: 11px; padding: 8px 12px; font-weight: 700; cursor: pointer; background: var(--accent); color: #fff; font-size: 0.84rem; }
   .btn:disabled { background: #cbd5e1; color: #64748b; cursor: not-allowed; }
   .btn-secondary { background: #e2e8f0; color: var(--ink); }
   .btn-approve { background: var(--success); color: #fff; }
   .btn-reject { background: var(--danger); color: #fff; }
-  .btn-sm { padding: 5px 9px; font-size: 0.78rem; }
+  .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
 
-  .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  @media (max-width: 820px) { .charts-grid { grid-template-columns: 1fr; } }
-  .chart-card { border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 12px; background: #f8fafc; }
-  .chart-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
   .seg { display: inline-flex; background: #e2e8f0; border-radius: 999px; padding: 2px; }
-  .seg button { border: none; background: transparent; padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 0.76rem; cursor: pointer; }
+  .seg button { border: none; background: transparent; padding: 5px 11px; border-radius: 999px; font-weight: 700; font-size: 0.78rem; cursor: pointer; }
   .seg button.active { background: #fff; color: var(--ink); }
-  svg.trend { width: 100%; height: 170px; display: block; background: #fff; border-radius: 10px; border: 1px solid #e2e8f0; }
 
-  .reward-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
-  .reward { border: 2px solid #e2e8f0; border-radius: 14px; padding: 13px; background: #f8fafc; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+  .history-grid { display: grid; grid-template-columns: 260px 1fr; gap: 14px; }
+  @media (max-width: 780px) { .history-grid { grid-template-columns: 1fr; } }
+  .day-list { display: flex; flex-direction: column; gap: 6px; max-height: 290px; overflow-y: auto; }
+  .day-btn {
+    border: 1.5px solid var(--border); background: #f8fafc; border-radius: 12px;
+    padding: 9px 12px; text-align: left; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-weight: 700;
+  }
+  .day-btn.active { border-color: var(--primary); background: var(--primary-soft); }
+
+  .dow-picks { display: flex; flex-wrap: wrap; gap: 8px; }
+  .dow-pill { border: 1.5px solid #cbd5e1; background: #fff; border-radius: 999px; padding: 6px 12px; font-weight: 700; cursor: pointer; }
+  .dow-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  table.audit { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  table.audit th, table.audit td { border-bottom: 1px solid #e2e8f0; padding: 8px 10px; text-align: left; }
+  table.audit th { background: #f8fafc; color: var(--muted); font-size: 0.76rem; text-transform: uppercase; }
 
   .queue-list { display: grid; gap: 10px; }
-  .queue-card { border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 12px 14px; background: #f8fafc; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
-
-  table.audit { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-  table.audit th, table.audit td { border-bottom: 1px solid #e2e8f0; padding: 8px 10px; text-align: left; }
-  table.audit th { background: #f8fafc; color: var(--muted); font-size: 0.78rem; text-transform: uppercase; }
-
-  .config-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 10px; }
-  .config-row { border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 10px; background: #f8fafc; display: grid; gap: 6px; }
-  .config-inputs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  .config-inputs input { border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 5px 8px; font-weight: 700; background: #fff; }
+  .queue-card { border: 1.5px solid var(--border); border-radius: 14px; padding: 12px 14px; background: #f8fafc; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
 
   .add-task-box {
     border: 2px dashed #94a3b8; border-radius: 14px; padding: 14px; background: #f8fafc;
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;
-    align-items: end; margin-bottom: 14px;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: end; margin-bottom: 14px;
   }
   .add-task-box label { display: grid; gap: 4px; font-size: 0.78rem; font-weight: 700; color: var(--muted); }
-  .add-task-box input, .add-task-box select { border: 1.5px solid #cbd5e1; border-radius: 9px; padding: 7px 9px; font-weight: 700; background: #fff; color: var(--ink); }
+  .add-task-box input, .add-task-box select { border: 1.5px solid #cbd5e1; border-radius: 9px; padding: 7px 9px; font-weight: 700; background: #fff; }
 
-  .modal-backdrop {
-    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58);
-    display: grid; place-items: center; padding: 16px; z-index: 80;
-  }
-  .modal {
-    width: 100%; max-width: 460px; background: #fff; border-radius: 22px; padding: 20px;
-    box-shadow: 0 24px 55px rgba(0, 0, 0, 0.3); display: grid; gap: 12px;
-  }
-  .dial-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .dial-readout { font-size: 1.55rem; font-weight: 900; color: var(--ink); font-variant-numeric: tabular-nums; }
-  .dial-wrap { display: grid; place-items: center; }
-  svg.dial { width: 250px; height: 250px; touch-action: none; user-select: none; cursor: pointer; }
-  .nudges { display: flex; flex-wrap: wrap; gap: 6px; }
-  .time-fallback { width: 100%; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 7px 10px; font-weight: 700; }
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.58); display: grid; place-items: center; padding: 16px; z-index: 80; }
+  .modal { width: 100%; max-width: 450px; background: #fff; border-radius: 22px; padding: 20px; display: grid; gap: 12px; }
+  svg.dial { width: 240px; height: 240px; touch-action: none; user-select: none; cursor: pointer; margin: 0 auto; display: block; }
 
-  .toast {
-    position: fixed; bottom: 18px; right: 18px; background: var(--ink); color: #fff;
-    padding: 11px 16px; border-radius: 14px; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; z-index: 90;
-  }
+  .toast { position: fixed; bottom: 18px; right: 18px; background: var(--ink); color: #fff; padding: 11px 16px; border-radius: 14px; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; z-index: 90; }
   .toast.show { opacity: 1; }
   .hidden { display: none !important; }
 </style>
@@ -192,7 +165,7 @@
       <div class="mode-orb" id="modeOrb">🌟</div>
       <div>
         <h1 id="headerTitle">✦ HABIT QUEST</h1>
-        <div class="subtitle" id="headerSub">Rotary dial time logging, dashboard &amp; Firebase sync</div>
+        <div class="subtitle" id="headerSub">WRDSB auto-schedule · Active date &amp; history · Firebase sync</div>
       </div>
     </div>
     <div class="top-actions">
@@ -203,98 +176,67 @@
     </div>
   </header>
 
+  <!-- MODERN ACCOUNT SWITCHER -->
+  <section class="panel switcher-shell" id="loginView">
+    <h2><span>Who is signing in?</span><span class="chip" id="wrdsbBanner">WRDSB Status</span></h2>
+    <div class="profile-tiles">
+      <button type="button" class="profile-tile active" id="tile-kid" onclick="selectLoginProfile('kid')">
+        <span class="ico">☀️</span>
+        <strong id="loginKidName">Tim</strong>
+        <span class="task-sub">Junior Track · PIN 1111</span>
+      </button>
+      <button type="button" class="profile-tile" id="tile-teen" onclick="selectLoginProfile('teen')">
+        <span class="ico">🌙</span>
+        <strong id="loginTeenName">Sortik31</strong>
+        <span class="task-sub">Teen Track · PIN 2222</span>
+      </button>
+      <button type="button" class="profile-tile" id="tile-parent" onclick="selectLoginProfile('parent')">
+        <span class="ico">🛡️</span>
+        <strong>Parent Console</strong>
+        <span class="task-sub">Weekends, History &amp; Approvals</span>
+      </button>
+    </div>
+    <div class="pin-pad">
+      <input id="loginPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="Enter PIN or pick emoji below" onkeydown="if(event.key==='Enter') submitLoginProfile()" />
+      <button class="btn" type="button" onclick="submitLoginProfile()">Continue</button>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">
+      <button class="btn btn-sm btn-secondary" type="button" onclick="appendLoginPin('🦊')">🦊</button>
+      <button class="btn btn-sm btn-secondary" type="button" onclick="appendLoginPin('🎧')">🎧</button>
+      <button class="btn btn-sm btn-secondary" type="button" onclick="appendLoginPin('⚡')">⚡</button>
+      <button class="btn btn-sm btn-secondary" type="button" onclick="clearLoginPin()">Clear</button>
+    </div>
+  </section>
+
   <!-- DASHBOARD -->
   <section class="panel hidden" id="dashboardView">
     <h2>
-      <span>📊 Family Summary Dashboard</span>
+      <span>📊 Family Summary Dashboard (<span id="dashDate"></span>)</span>
       <div style="display:flex;gap:8px;">
         <button class="btn btn-sm btn-secondary" type="button" onclick="pullCloudState(true)">Sync Now</button>
         <button class="btn btn-sm btn-secondary" type="button" onclick="openLoginView()">Back</button>
       </div>
     </h2>
-    <div class="login-grid" id="dashboardCards"></div>
-  </section>
-
-  <!-- LOGIN -->
-  <section class="panel" id="loginView">
-    <h2><span>Choose Your Quest Login</span><span class="chip" id="syncStatusChip">Local + Cloud</span></h2>
-    <div class="login-grid">
-      <div class="login-card">
-        <div class="login-head">
-          <div class="avatar">☀️</div>
-          <div>
-            <strong id="loginKidName">Tim</strong>
-            <div style="font-size:0.8rem;color:var(--muted);">8-Year-Old · Default PIN: 1111</div>
-          </div>
-        </div>
-        <div class="pin-row">
-          <input class="pin-input" id="pinKid" type="password" inputmode="numeric" maxlength="8" placeholder="PIN or emoji" />
-          <button class="btn" type="button" onclick="loginKid('kid')">Enter</button>
-        </div>
-        <div class="emoji-picks">
-          <button class="emoji-chip" type="button" onclick="appendPin('pinKid','🦊')">🦊</button>
-          <button class="emoji-chip" type="button" onclick="appendPin('pinKid','🦁')">🦁</button>
-          <button class="emoji-chip" type="button" onclick="appendPin('pinKid','🌟')">🌟</button>
-          <button class="emoji-chip" type="button" onclick="clearPin('pinKid')">Clear</button>
-        </div>
-      </div>
-
-      <div class="login-card">
-        <div class="login-head">
-          <div class="avatar">🌙</div>
-          <div>
-            <strong id="loginTeenName">Sortik31</strong>
-            <div style="font-size:0.8rem;color:var(--muted);">Teen · Default PIN: 2222</div>
-          </div>
-        </div>
-        <div class="pin-row">
-          <input class="pin-input" id="pinTeen" type="password" inputmode="numeric" maxlength="8" placeholder="PIN or emoji" />
-          <button class="btn" type="button" onclick="loginKid('teen')">Enter</button>
-        </div>
-        <div class="emoji-picks">
-          <button class="emoji-chip" type="button" onclick="appendPin('pinTeen','🎧')">🎧</button>
-          <button class="emoji-chip" type="button" onclick="appendPin('pinTeen','⚡')">⚡</button>
-          <button class="emoji-chip" type="button" onclick="appendPin('pinTeen','🌌')">🌌</button>
-          <button class="emoji-chip" type="button" onclick="clearPin('pinTeen')">Clear</button>
-        </div>
-      </div>
-
-      <div class="login-card">
-        <div class="login-head">
-          <div class="avatar">🛡️</div>
-          <div>
-            <strong>Parent Account</strong>
-            <div style="font-size:0.8rem;color:var(--muted);">Approve, merge/import &amp; tune · PIN: 1234</div>
-          </div>
-        </div>
-        <div class="pin-row">
-          <input class="pin-input" id="pinParent" type="password" inputmode="numeric" maxlength="8" placeholder="Parent PIN" />
-          <button class="btn btn-approve" type="button" onclick="loginParent()">Unlock</button>
-        </div>
-      </div>
-    </div>
+    <div class="profile-tiles" id="dashboardCards"></div>
   </section>
 
   <!-- KID WORKSPACE -->
   <section id="kidView" class="hidden">
-    <div class="kid-bar">
-      <div class="name-box">
-        <strong>Your Name:</strong>
-        <input id="kidNameInput" type="text" maxlength="18" />
-        <button class="btn btn-secondary" type="button" onclick="saveKidName()">Save Name</button>
-        <div class="seg" style="margin-left:4px;">
-          <button type="button" id="dayWeekdayBtn" class="active" onclick="setKidDayType('weekday')">🏫 Weekday</button>
-          <button type="button" id="dayWeekendBtn" onclick="setKidDayType('weekend')">🌴 Weekend / Holiday</button>
-        </div>
+    <div class="bar-strip">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <span class="chip ok" id="activeSheetChip">Viewing: 2026-12-23</span>
+        <span class="chip" id="scheduleReasonChip">WRDSB Winter Break</span>
+        <input id="kidNameInput" type="text" maxlength="18" style="border:1.5px solid #cbd5e1;border-radius:10px;padding:6px 10px;font-weight:700;" />
+        <button class="btn btn-sm btn-secondary" type="button" onclick="saveKidName()">Save Name</button>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn btn-secondary" type="button" onclick="startNewDay()">Start New Day</button>
-        <button class="btn btn-secondary" type="button" onclick="logout()">Log Out</button>
+        <button class="btn btn-sm btn-secondary" type="button" onclick="startNewDay()">Start New Day</button>
+        <button class="btn btn-sm btn-secondary" type="button" onclick="logout()">Log Out</button>
       </div>
     </div>
 
     <div class="stats">
-      <div class="stat"><div class="stat-ico">⚡</div><div><div class="num" id="todayPts">0</div><div class="lbl">Approved Today</div></div></div>
+      <div class="stat"><div class="stat-ico">⚡</div><div><div class="num" id="todayPts">0</div><div class="lbl">Approved (Sheet)</div></div></div>
       <div class="stat"><div class="stat-ico">⏳</div><div><div class="num" id="pendingPts">0</div><div class="lbl">Pending Pts</div></div></div>
       <div class="stat"><div class="stat-ico">🏦</div><div><div class="num" id="bankPts">0</div><div class="lbl">Reward Bank</div></div></div>
       <div class="stat"><div class="stat-ico">⏰</div><div><div class="num" id="wakeStat">--:--</div><div class="lbl">Logged Wake</div></div></div>
@@ -302,37 +244,15 @@
 
     <div class="progress-wrap">
       <div style="display:flex;justify-content:space-between;font-weight:800;">
-        <span>Daily Approved Goal (100 pts · 60 pts for streak)</span>
+        <span>Daily Approved Goal (100 pts)</span>
         <span id="pctLabel">0%</span>
       </div>
       <div class="bar-bg"><div class="bar-fill" id="barFill"></div></div>
     </div>
 
-    <div class="panel">
-      <div class="charts-grid">
-        <div class="chart-card">
-          <div class="chart-head">
-            <strong>📈 Points Trend</strong>
-            <div class="seg">
-              <button type="button" id="pts7Btn" class="active" onclick="setRange(7)">7 Days</button>
-              <button type="button" id="pts14Btn" onclick="setRange(14)">14 Days</button>
-            </div>
-          </div>
-          <svg class="trend" id="ptsChart" viewBox="0 0 460 170" aria-label="Points trend graph"></svg>
-        </div>
-        <div class="chart-card">
-          <div class="chart-head">
-            <strong>🌅 Wake-Up Time Trend</strong>
-            <span class="chip" id="wakeBaseChip">Target 07:00</span>
-          </div>
-          <svg class="trend" id="wakeChart" viewBox="0 0 460 170" aria-label="Wake-up time trend graph"></svg>
-        </div>
-      </div>
-    </div>
-
     <div class="grid">
       <div class="panel">
-        <h2><span>1. Timed Quests (<span id="schedModeLabel">Weekday</span>)</span><span class="chip">Rotary Dial</span></h2>
+        <h2><span>1. Timed Quests (<span id="schedModeLabel">Weekend / Holiday</span>)</span><span class="chip">Auto WRDSB</span></h2>
         <div id="scheduleList"></div>
       </div>
       <div class="panel">
@@ -342,8 +262,16 @@
     </div>
 
     <div class="panel">
-      <h2><span>3. Reward Shop</span><span class="chip" id="bankChip">0 pts available</span></h2>
-      <div class="reward-grid" id="rewardList"></div>
+      <h2><span>3. Previous Days &amp; Entries</span><span class="chip" id="kidHistoryCount">0 saved days</span></h2>
+      <div class="history-grid">
+        <div class="day-list" id="kidHistoryDates"></div>
+        <div id="kidHistoryDetail"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2><span>4. Reward Shop</span><span class="chip" id="bankChip">0 pts available</span></h2>
+      <div class="profile-tiles" id="rewardList"></div>
     </div>
   </section>
 
@@ -353,144 +281,94 @@
       <h2>
         <span>🛡️ Parent Approval Queue</span>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn btn-sm btn-approve" type="button" onclick="exportHistory()">Export Data (.json)</button>
+          <button class="btn btn-sm btn-approve" type="button" onclick="exportHistory()">Export (.json)</button>
           <button class="btn btn-sm btn-secondary" type="button" onclick="document.getElementById('importHistoryInput').click()">Merge/Import (.json)</button>
           <input id="importHistoryInput" type="file" accept="application/json" style="display:none" onchange="importHistory(event)" />
-          <button class="btn btn-sm btn-secondary" type="button" onclick="logout()">Lock Parent Mode</button>
+          <button class="btn btn-sm btn-secondary" type="button" onclick="logout()">Lock Parent</button>
         </div>
       </h2>
       <div id="approvalQueue" class="queue-list"></div>
     </div>
 
     <div class="panel">
-      <h2><span>⏱️ How Kids Spent Their Time (Audit)</span></h2>
-      <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
-        <button class="btn btn-sm" id="auditKidBtn" type="button" onclick="setAuditKid('kid')">Tim (8-Yr)</button>
-        <button class="btn btn-sm btn-secondary" id="auditTeenBtn" type="button" onclick="setAuditKid('teen')">Sortik31 (Teen)</button>
-      </div>
-      <div style="overflow-x:auto;">
-        <table class="audit">
-          <thead>
-            <tr>
-              <th>Quest</th>
-              <th>Baseline</th>
-              <th>Logged Time</th>
-              <th>Delta</th>
-              <th>Pts (Earned / Base)</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody id="auditBody"></tbody>
-        </table>
+      <h2><span>📅 Weekend Days &amp; WRDSB Holiday Override</span></h2>
+      <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;">
+        <div>
+          <div class="task-sub" style="margin-bottom:6px;">Select which days of the week are weekends:</div>
+          <div class="dow-picks" id="weekendDowPicks"></div>
+        </div>
+        <div>
+          <div class="task-sub" style="margin-bottom:6px;">Schedule mode override:</div>
+          <div class="seg">
+            <button type="button" id="ovAutoBtn" class="active" onclick="setScheduleOverride('auto')">Auto (WRDSB)</button>
+            <button type="button" id="ovWeekdayBtn" onclick="setScheduleOverride('weekday')">Force Weekday</button>
+            <button type="button" id="ovWeekendBtn" onclick="setScheduleOverride('weekend')">Force Holiday/Wknd</button>
+          </div>
+        </div>
       </div>
     </div>
 
     <div class="panel">
-      <h2><span>⚙️ Add Tasks, Baselines, Points &amp; PINs</span></h2>
+      <h2>
+        <span>📖 Previous Days Entries &amp; Points</span>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-sm" id="histKidBtn" type="button" onclick="setHistoryKid('kid')">Tim</button>
+          <button class="btn btn-sm btn-secondary" id="histTeenBtn" type="button" onclick="setHistoryKid('teen')">Sortik31</button>
+        </div>
+      </h2>
+      <div class="history-grid">
+        <div class="day-list" id="parentHistoryDates"></div>
+        <div id="parentHistoryDetail"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2><span>⚙️ Add Custom Tasks &amp; Tune Baselines</span></h2>
       <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
         <button class="btn btn-sm" id="cfgKidBtn" type="button" onclick="setConfigKid('kid')">Tim</button>
         <button class="btn btn-sm btn-secondary" id="cfgTeenBtn" type="button" onclick="setConfigKid('teen')">Sortik31</button>
         <div class="seg">
           <button type="button" id="cfgDayWeekdayBtn" class="active" onclick="setConfigDay('weekday')">🏫 Weekday</button>
-          <button type="button" id="cfgDayWeekendBtn" onclick="setConfigDay('weekend')">🌴 Weekend / Holiday</button>
+          <button type="button" id="cfgDayWeekendBtn" onclick="setConfigDay('weekend')">🌴 Holiday / Wknd</button>
         </div>
       </div>
-
       <div class="add-task-box">
-        <label>Type
-          <select id="newTaskType" onchange="toggleNewTaskTimeField()">
-            <option value="schedule">Timed Quest</option>
-            <option value="habit">Habit</option>
-          </select>
-        </label>
-        <label>Icon
-          <input id="newTaskIcon" type="text" value="⭐" maxlength="4" />
-        </label>
-        <label>Task Title
-          <input id="newTaskTitle" type="text" placeholder="e.g., Practice piano" />
-        </label>
-        <label id="newTaskTimeWrap">Baseline Time
-          <input id="newTaskTime" type="time" value="16:30" />
-        </label>
-        <label>Base Points
-          <input id="newTaskPts" type="number" min="1" max="50" value="10" />
-        </label>
-        <button class="btn btn-approve" type="button" onclick="addParentTask()">+ Add Task</button>
+        <label>Type<select id="newTaskType"><option value="schedule">Timed Quest</option><option value="habit">Habit</option></select></label>
+        <label>Icon<input id="newTaskIcon" type="text" value="⭐" maxlength="4" /></label>
+        <label>Title<input id="newTaskTitle" type="text" placeholder="e.g., Practice piano" /></label>
+        <label>Baseline<input id="newTaskTime" type="time" value="16:30" /></label>
+        <label>Points<input id="newTaskPts" type="number" min="1" max="50" value="10" /></label>
+        <button class="btn btn-approve" type="button" onclick="addParentTask()">+ Add</button>
       </div>
-
-      <div id="scheduleConfig" class="config-grid"></div>
-
-      <div class="login-grid" style="margin-top:14px;">
-        <div class="login-card">
-          <strong>Tim Passcode</strong>
-          <div class="pin-row">
-            <input class="pin-input" id="setPinKid" type="text" maxlength="8" />
-            <button class="btn" type="button" onclick="updateKidPin('kid')">Save</button>
-          </div>
-        </div>
-        <div class="login-card">
-          <strong>Sortik31 Passcode</strong>
-          <div class="pin-row">
-            <input class="pin-input" id="setPinTeen" type="text" maxlength="8" />
-            <button class="btn" type="button" onclick="updateKidPin('teen')">Save</button>
-          </div>
-        </div>
-        <div class="login-card">
-          <strong>Parent PIN</strong>
-          <div class="pin-row">
-            <input class="pin-input" id="setPinParent" type="password" maxlength="8" />
-            <button class="btn btn-approve" type="button" onclick="updateParentPin()">Save</button>
-          </div>
-        </div>
-      </div>
+      <div id="scheduleConfig" class="grid"></div>
     </div>
   </section>
 </div>
 
-<!-- ROTARY CLOCK DIAL MODAL -->
+<!-- ROTARY DIAL MODAL -->
 <div class="modal-backdrop hidden" id="timeModal">
   <div class="modal">
-    <div class="dial-top">
-      <div>
-        <strong id="modalTitle">Log Time</strong>
-        <div style="font-size:0.82rem;color:var(--muted);" id="modalMeta"></div>
-      </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div><strong id="modalTitle">Log Time</strong><div class="task-sub" id="modalMeta"></div></div>
       <button class="btn btn-sm btn-secondary" type="button" onclick="closeTimeModal()">✕</button>
     </div>
-
-    <div class="dial-top">
-      <div class="dial-readout" id="dialReadout">07:00 AM</div>
-      <div style="display:flex;gap:6px;">
-        <div class="seg">
-          <button type="button" id="dialHourBtn" class="active" onclick="setDialMode('hour')">Hours</button>
-          <button type="button" id="dialMinBtn" onclick="setDialMode('minute')">Minutes</button>
-        </div>
-        <div class="seg">
-          <button type="button" id="ampmAmBtn" class="active" onclick="setAmPm('AM')">AM</button>
-          <button type="button" id="ampmPmBtn" onclick="setAmPm('PM')">PM</button>
-        </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <strong id="dialReadout" style="font-size:1.5rem;">07:00 AM</strong>
+      <div class="seg">
+        <button type="button" id="dialHourBtn" class="active" onclick="setDialMode('hour')">Hours</button>
+        <button type="button" id="dialMinBtn" onclick="setDialMode('minute')">Minutes</button>
+      </div>
+      <div class="seg">
+        <button type="button" id="ampmAmBtn" class="active" onclick="setAmPm('AM')">AM</button>
+        <button type="button" id="ampmPmBtn" onclick="setAmPm('PM')">PM</button>
       </div>
     </div>
-
-    <div class="dial-wrap">
-      <svg class="dial" id="rotaryDial" viewBox="0 0 240 240" aria-label="Rotary clock dial"></svg>
-    </div>
-
-    <div class="nudges">
-      <button class="btn btn-sm btn-secondary" type="button" onclick="nudgeTime(-30)">-30m</button>
-      <button class="btn btn-sm btn-secondary" type="button" onclick="nudgeTime(-15)">-15m</button>
-      <button class="btn btn-sm btn-approve" type="button" onclick="setBaselineTime()">On Time</button>
-      <button class="btn btn-sm btn-secondary" type="button" onclick="nudgeTime(15)">+15m</button>
-      <button class="btn btn-sm btn-secondary" type="button" onclick="nudgeTime(30)">+30m</button>
-      <button class="btn btn-sm btn-secondary" type="button" onclick="setNowTime()">Now</button>
-    </div>
-
-    <input class="time-fallback" type="time" id="modalTimeInput" />
+    <svg class="dial" id="rotaryDial" viewBox="0 0 240 240"></svg>
+    <input type="time" id="modalTimeInput" style="width:100%;border:1.5px solid #cbd5e1;border-radius:10px;padding:7px 10px;font-weight:700;" />
     <div id="modalPreview" class="chip"></div>
-
     <div style="display:flex;justify-content:flex-end;gap:8px;">
       <button class="btn btn-secondary" type="button" onclick="closeTimeModal()">Cancel</button>
-      <button class="btn" type="button" onclick="confirmTimeSubmit()">Submit for Approval</button>
+      <button class="btn" type="button" onclick="confirmTimeSubmit()">Submit</button>
     </div>
   </div>
 </div>
@@ -498,10 +376,26 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-const STORAGE_KEY = "habitQuestV8";
-const LEGACY_KEYS = ["habitQuestV7", "habitQuestV6", "habitQuestV5", "habitQuestV4", "habitQuestV3"];
+const STORAGE_KEY = "habitQuestV9";
+const LEGACY_KEYS = ["habitQuestV8", "habitQuestV7", "habitQuestV6"];
 const CLOUD_DB_URL = "https://personaltracker-95b63-default-rtdb.firebaseio.com";
 const FAMILY_KEY = "sortur-family-7x9k";
+
+// Official WRDSB 2026-2027 non-instructional / holiday dates (YYYY-MM-DD)
+const WRDSB_HOLIDAYS = {
+  "2026-09-02": "WRDSB PA Day", "2026-09-03": "WRDSB PA Day", "2026-09-07": "Labour Day",
+  "2026-10-12": "Thanksgiving", "2026-10-26": "WRDSB PA Day",
+  "2026-12-21": "Winter Break", "2026-12-22": "Winter Break", "2026-12-23": "Winter Break",
+  "2026-12-24": "Winter Break", "2026-12-25": "Winter Break", "2026-12-26": "Winter Break",
+  "2026-12-27": "Winter Break", "2026-12-28": "Winter Break", "2026-12-29": "Winter Break",
+  "2026-12-30": "Winter Break", "2026-12-31": "Winter Break", "2027-01-01": "Winter Break",
+  "2027-01-15": "WRDSB Elementary PA Day", "2027-02-03": "WRDSB Secondary PA Day",
+  "2027-02-15": "Family Day",
+  "2027-03-15": "March Break", "2027-03-16": "March Break", "2027-03-17": "March Break",
+  "2027-03-18": "March Break", "2027-03-19": "March Break",
+  "2027-03-26": "Good Friday", "2027-03-29": "Easter Monday",
+  "2027-04-23": "WRDSB PA Day", "2027-05-24": "Victoria Day", "2027-05-31": "WRDSB Elementary PA Day"
+};
 
 const BASE_SCHEDULES = {
   kid: {
@@ -516,7 +410,7 @@ const BASE_SCHEDULES = {
       { id: "ks8", icon: "🚿", baseTime: "20:00", title: "Tech detox & shower", pts: 5 }
     ],
     weekend: [
-      { id: "kw1", icon: "🛏️", baseTime: "08:00", title: "Weekend wake up & make bed", pts: 5, isWake: true },
+      { id: "kw1", icon: "🛏️", baseTime: "08:00", title: "Holiday wake up & make bed", pts: 5, isWake: true },
       { id: "kw2", icon: "🥞", baseTime: "08:45", title: "Leisurely breakfast & brush teeth", pts: 5 },
       { id: "kw3", icon: "🎨", baseTime: "10:00", title: "Creative / hobby morning", pts: 10 },
       { id: "kw4", icon: "🚲", baseTime: "14:00", title: "Family outing / outdoor adventure", pts: 10 },
@@ -536,7 +430,7 @@ const BASE_SCHEDULES = {
       { id: "ts8", icon: "📴", baseTime: "20:00", title: "Tech detox & hygiene", pts: 5 }
     ],
     weekend: [
-      { id: "tw1", icon: "⏰", baseTime: "07:30", title: "Weekend wake up (no oversleeping)", pts: 5, isWake: true },
+      { id: "tw1", icon: "⏰", baseTime: "07:30", title: "Holiday wake up (no oversleeping)", pts: 5, isWake: true },
       { id: "tw2", icon: "☕", baseTime: "08:30", title: "Breakfast & hydration", pts: 5 },
       { id: "tw3", icon: "💻", baseTime: "10:30", title: "Passion project / coding / skill", pts: 10 },
       { id: "tw4", icon: "🏋️", baseTime: "16:00", title: "Workout / sports / walk", pts: 10 },
@@ -574,48 +468,40 @@ const BASE_HABITS = {
 const REWARDS = [
   { id: "r1", icon: "🎮", title: "30 Min Extra Screen Time", cost: 30 },
   { id: "r2", icon: "🍨", title: "Pick Tonight's Treat", cost: 50 },
-  { id: "r3", icon: "🦉", title: "1 Hr Weekend Screen / Stay Up Late", cost: 75 },
-  { id: "r4", icon: "🎬", title: "Movie Pick or Chore Pass", cost: 150 },
-  { id: "r5", icon: "🎟️", title: "$10 Gift Card / Special Outing", cost: 300 }
+  { id: "r3", icon: "🦉", title: "1 Hr Weekend Screen", cost: 75 },
+  { id: "r4", icon: "🎬", title: "Movie Pick / Chore Pass", cost: 150 }
 ];
 
-const SEED_TREND_KID = [
-  { date: "12-09", pts: 89, wake: "06:45" }, { date: "12-10", pts: 76, wake: "07:30" },
-  { date: "12-11", pts: 63, wake: "07:00" }, { date: "12-12", pts: 95, wake: "06:30" },
-  { date: "12-13", pts: 82, wake: "07:15" }, { date: "12-14", pts: 69, wake: "06:45" },
-  { date: "12-15", pts: 56, wake: "07:30" }, { date: "12-16", pts: 88, wake: "07:00" },
-  { date: "12-17", pts: 75, wake: "06:30" }, { date: "12-18", pts: 62, wake: "07:15" },
-  { date: "12-19", pts: 94, wake: "06:45" }, { date: "12-20", pts: 81, wake: "07:30" },
-  { date: "12-21", pts: 68, wake: "07:00" }
-];
-
-const SEED_TREND_TEEN = [
-  { date: "12-09", pts: 89, wake: "05:45" }, { date: "12-10", pts: 76, wake: "06:30" },
-  { date: "12-11", pts: 63, wake: "06:00" }, { date: "12-12", pts: 95, wake: "05:30" },
-  { date: "12-13", pts: 82, wake: "06:15" }, { date: "12-14", pts: 69, wake: "05:45" },
-  { date: "12-15", pts: 56, wake: "06:30" }, { date: "12-16", pts: 88, wake: "06:00" },
-  { date: "12-17", pts: 75, wake: "05:30" }, { date: "12-18", pts: 62, wake: "06:15" },
-  { date: "12-19", pts: 94, wake: "05:45" }, { date: "12-20", pts: 81, wake: "06:30" },
-  { date: "12-21", pts: 68, wake: "06:00" }
-];
+const DOW_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 function todayKey() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
-function toMin(hhmm) {
-  const [h, m] = (hhmm || "07:00").split(":").map(Number);
-  return (h || 0) * 60 + (m || 0);
+function isSummerBreak(dateStr) {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  if (y === 2026 && m === 7) return true;
+  if (y === 2026 && m === 8) return true;
+  if (y === 2027 && m === 6 && d >= 30) return true;
+  return false;
 }
-function fromMin(total) {
-  const c = ((total % 1440) + 1440) % 1440;
-  return `${String(Math.floor(c / 60)).padStart(2, "0")}:${String(c % 60).padStart(2, "0")}`;
+function resolveScheduleMode(dateStr = todayKey()) {
+  if (state.scheduleOverride === "weekday" || state.scheduleOverride === "weekend") {
+    return { mode: state.scheduleOverride, label: `Parent Override (${state.scheduleOverride})` };
+  }
+  if (WRDSB_HOLIDAYS[dateStr]) return { mode: "weekend", label: `WRDSB: ${WRDSB_HOLIDAYS[dateStr]}` };
+  if (isSummerBreak(dateStr)) return { mode: "weekend", label: "WRDSB Summer Break" };
+  const [y, m, d] = dateStr.split("-").map(Number);
+  const dow = new Date(y, m - 1, d).getDay();
+  if ((state.weekendDays || [0, 6]).includes(dow)) return { mode: "weekend", label: `Parent Weekend (${DOW_LABELS[dow]})` };
+  return { mode: "weekday", label: `WRDSB School Day (${DOW_LABELS[dow]})` };
 }
+
+function toMin(hhmm) { const [h, m] = (hhmm || "07:00").split(":").map(Number); return (h || 0) * 60 + (m || 0); }
+function fromMin(total) { const c = ((total % 1440) + 1440) % 1440; return `${String(Math.floor(c / 60)).padStart(2,"0")}:${String(c % 60).padStart(2,"0")}`; }
 function format12h(hhmm) {
   const [h, m] = (hhmm || "07:00").split(":").map(Number);
-  const ampm = h >= 12 ? "PM" : "AM";
-  const h12 = h % 12 || 12;
-  return `${String(h12).padStart(2, "0")}:${String(m || 0).padStart(2, "0")} ${ampm}`;
+  return `${String(h % 12 || 12).padStart(2,"0")}:${String(m || 0).padStart(2,"0")} ${h >= 12 ? "PM" : "AM"}`;
 }
 function computeAdjustedPts(basePts, baseTime, loggedTime) {
   const delta = toMin(loggedTime) - toMin(baseTime);
@@ -626,48 +512,54 @@ function computeAdjustedPts(basePts, baseTime, loggedTime) {
 }
 
 function makeSeedState() {
+  const seedHistoryKid = {
+    "2026-12-22": {
+      mode: "weekend",
+      approvedPts: 29,
+      wakeTime: "08:00",
+      bankAfter: 29,
+      entries: [
+        { id: "kw1", title: "Holiday wake up & make bed", kind: "timed", loggedTime: "08:00", pts: 5, status: "approved" },
+        { id: "kw2", title: "Leisurely breakfast & brush teeth", kind: "timed", loggedTime: "09:00", pts: 4, status: "approved" },
+        { id: "kw4", title: "Family outing / outdoor adventure", kind: "timed", loggedTime: "14:00", pts: 10, status: "approved" },
+        { id: "kw6", title: "Holiday wind-down & shower", kind: "timed", loggedTime: "18:30", pts: 5, status: "approved" },
+        { id: "kh1", title: "Finish 4 cups/bottles of water", kind: "habit", pts: 5, status: "approved" }
+      ]
+    }
+  };
+  const seedHistoryTeen = {
+    "2026-12-22": {
+      mode: "weekday",
+      approvedPts: 7,
+      wakeTime: "08:30",
+      bankAfter: 7,
+      entries: [
+        { id: "ts1", title: "Wake up on time (no snooze)", kind: "timed", loggedTime: "08:30", pts: 1, status: "approved" },
+        { id: "ts2", title: "Healthy breakfast & water", kind: "timed", loggedTime: "09:15", pts: 1, status: "approved" },
+        { id: "th1", title: "Finish full water bottle (6–8 cups)", kind: "habit", pts: 5, status: "approved" },
+        { id: "ts7", title: "Dinner & quick tidy", kind: "timed", loggedTime: "21:12", pts: 1, status: "pending" }
+      ]
+    }
+  };
   return {
     parentPin: "1234",
+    weekendDays: [0, 6],
+    scheduleOverride: "auto",
     kids: {
       kid: {
-        name: "Tim",
-        pin: "1111",
-        dayType: "weekend",
-        schedules: {
-          weekday: BASE_SCHEDULES.kid.weekday.map(x => ({ ...x, custom: false })),
-          weekend: BASE_SCHEDULES.kid.weekend.map(x => ({ ...x, custom: false }))
-        },
+        name: "Tim", pin: "1111", lastDate: todayKey(), bank: 29,
+        schedules: { weekday: BASE_SCHEDULES.kid.weekday.map(x => ({ ...x })), weekend: BASE_SCHEDULES.kid.weekend.map(x => ({ ...x })) },
         habits: BASE_HABITS.kid.map(x => ({ ...x })),
-        submissions: {
-          kw1: { status: "approved", loggedTime: "08:00", earnedPts: 5 },
-          kw2: { status: "approved", loggedTime: "09:00", earnedPts: 4 },
-          kw6: { status: "approved", loggedTime: "18:30", earnedPts: 5 },
-          kw4: { status: "approved", loggedTime: "14:00", earnedPts: 10 },
-          kh1: { status: "approved", earnedPts: 5 }
-        },
-        bank: 29,
-        lastDate: "2026-12-22",
-        trend: SEED_TREND_KID.map(x => ({ ...x })),
+        submissions: {},
+        history: seedHistoryKid,
         redemptions: []
       },
       teen: {
-        name: "Sortik31",
-        pin: "2222",
-        dayType: "weekday",
-        schedules: {
-          weekday: BASE_SCHEDULES.teen.weekday.map(x => ({ ...x, custom: false })),
-          weekend: BASE_SCHEDULES.teen.weekend.map(x => ({ ...x, custom: false }))
-        },
+        name: "Sortik31", pin: "2222", lastDate: todayKey(), bank: 7,
+        schedules: { weekday: BASE_SCHEDULES.teen.weekday.map(x => ({ ...x })), weekend: BASE_SCHEDULES.teen.weekend.map(x => ({ ...x })) },
         habits: BASE_HABITS.teen.map(x => ({ ...x })),
-        submissions: {
-          th1: { status: "approved", earnedPts: 5 },
-          ts1: { status: "approved", loggedTime: "08:30", earnedPts: 1 },
-          ts2: { status: "approved", loggedTime: "09:15", earnedPts: 1 },
-          ts7: { status: "pending", loggedTime: "21:12", earnedPts: 1 }
-        },
-        bank: 7,
-        lastDate: "2026-12-22",
-        trend: SEED_TREND_TEEN.map(x => ({ ...x })),
+        submissions: { ts7: { status: "pending", loggedTime: "21:12", earnedPts: 1 } },
+        history: seedHistoryTeen,
         redemptions: []
       }
     }
@@ -681,37 +573,41 @@ function normalizeState(raw) {
   for (const key of ["kid", "teen"]) {
     const def = base.kids[key];
     const inc = raw.kids[key] || {};
-    const schedules = {};
-    for (const dt of ["weekday", "weekend"]) {
-      const savedArr = (inc.schedules && inc.schedules[dt]) || (dt === "weekday" ? inc.scheduleConfig : null) || def.schedules[dt];
-      schedules[dt] = savedArr.map(item => ({ ...item, custom: Boolean(item.custom) }));
+    const history = { ...def.history, ...(inc.history || {}) };
+    // Migrate legacy V7/V8 2026-12-22 submissions into history if missing
+    if (!history["2026-12-22"] && inc.submissions && Object.keys(inc.submissions).length) {
+      const entries = Object.entries(inc.submissions).map(([id, s]) => ({
+        id, title: id, kind: s.loggedTime ? "timed" : "habit", loggedTime: s.loggedTime, pts: s.earnedPts || 0, status: s.status || "approved"
+      }));
+      history["2026-12-22"] = { mode: inc.dayType || "weekday", approvedPts: inc.bank || 0, wakeTime: "—", bankAfter: inc.bank || 0, entries };
     }
     kids[key] = {
       ...def, ...inc,
       name: inc.name || def.name,
       pin: inc.pin || def.pin,
-      dayType: inc.dayType || def.dayType,
-      schedules,
+      schedules: {
+        weekday: (inc.schedules && inc.schedules.weekday) || def.schedules.weekday,
+        weekend: (inc.schedules && inc.schedules.weekend) || def.schedules.weekend
+      },
       habits: Array.isArray(inc.habits) && inc.habits.length ? inc.habits : def.habits,
       submissions: inc.submissions || {},
-      bank: typeof inc.bank === "number" ? inc.bank : def.bank,
-      lastDate: inc.lastDate || def.lastDate,
-      trend: Array.isArray(inc.trend) && inc.trend.length ? inc.trend : def.trend,
+      history,
       redemptions: Array.isArray(inc.redemptions) ? inc.redemptions : []
     };
   }
-  return { parentPin: raw.parentPin || "1234", kids };
+  return {
+    parentPin: raw.parentPin || "1234",
+    weekendDays: Array.isArray(raw.weekendDays) ? raw.weekendDays : [0, 6],
+    scheduleOverride: raw.scheduleOverride || "auto",
+    kids
+  };
 }
 
 function loadState() {
   try {
     for (const k of [STORAGE_KEY, ...LEGACY_KEYS]) {
-      const rawStr = localStorage.getItem(k);
-      if (rawStr) {
-        const normalized = normalizeState(JSON.parse(rawStr));
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
-        return normalized;
-      }
+      const raw = localStorage.getItem(k);
+      if (raw) return normalizeState(JSON.parse(raw));
     }
   } catch {}
   return makeSeedState();
@@ -719,9 +615,11 @@ function loadState() {
 
 let state = loadState();
 let view = "login";
+let loginProfile = "kid";
 let activeKid = null;
-let trendRange = 7;
-let auditKid = "kid";
+let historyKid = "kid";
+let selectedKidHistoryDate = null;
+let selectedParentHistoryDate = null;
 let configKid = "kid";
 let configDay = "weekday";
 let modalCtx = null;
@@ -730,33 +628,19 @@ let dialDragging = false;
 let isPulling = false;
 let toastTimer;
 
-function saveLocalOnly() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
-}
-function save() {
-  saveLocalOnly();
-  pushCloudState();
-}
-function toast(msg) {
-  const el = document.getElementById("toast");
-  el.textContent = msg; el.classList.add("show");
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2500);
-}
+function saveLocalOnly() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} }
+function save() { saveLocalOnly(); pushCloudState(); }
+function toast(msg) { const el = document.getElementById("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2500); }
 
 async function pushCloudState() {
   if (isPulling) return;
   try {
     await fetch(`${CLOUD_DB_URL}/families/${FAMILY_KEY}.json`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
+      method: "PUT", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ updatedAt: Date.now(), data: state })
     });
-    document.getElementById("syncStatusChip").textContent = "Cloud Synced";
-  } catch {
-    document.getElementById("syncStatusChip").textContent = "Offline Cache";
-  }
+  } catch {}
 }
-
 async function pullCloudState(showToast = false) {
   try {
     const res = await fetch(`${CLOUD_DB_URL}/families/${FAMILY_KEY}.json`);
@@ -764,99 +648,120 @@ async function pullCloudState(showToast = false) {
     const remote = await res.json();
     if (remote && remote.data && remote.data.kids) {
       isPulling = true;
-      state = normalizeState(remote.data);
-      saveLocalOnly();
-      render();
-      isPulling = false;
-      document.getElementById("syncStatusChip").textContent = "Cloud Synced";
-      if (showToast) toast("Synced from Firebase!");
-    } else {
-      // Seed Firebase once with merged Tim + Sortik31 data
-      await pushCloudState();
-      if (showToast) toast("Seeded Firebase with both kids' data!");
-    }
-  } catch {
-    isPulling = false;
-    if (showToast) toast("Could not reach Firebase; using local data.");
-  }
-}
-
-function exportHistory() {
-  const blob = new Blob([JSON.stringify({ version: STORAGE_KEY, exportedAt: new Date().toISOString(), data: state }, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url; a.download = `habit-quest-backup-${todayKey()}.json`; a.click();
-  URL.revokeObjectURL(url); toast("Exported JSON backup!");
-}
-
-function importHistory(event) {
-  const file = event.target.files[0]; if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      const parsed = JSON.parse(reader.result);
-      const rawState = parsed && parsed.data ? parsed.data : parsed;
-      if (!rawState || !rawState.kids || !rawState.kids.kid || !rawState.kids.teen) throw new Error();
-      const inc = normalizeState(rawState);
-      // Merge per-kid if one phone had empty bank/submissions
-      for (const key of ["kid", "teen"]) {
-        const cur = state.kids[key];
-        const nxt = inc.kids[key];
-        const curHasData = cur.bank > 0 || Object.keys(cur.submissions).length > 0;
-        const nxtHasData = nxt.bank > 0 || Object.keys(nxt.submissions).length > 0;
-        if (nxtHasData || !curHasData) {
-          state.kids[key] = nxt;
+      const incoming = normalizeState(remote.data);
+      // Preserve non-zero local banks if remote is blank
+      for (const k of ["kid", "teen"]) {
+        if ((incoming.kids[k].bank || 0) === 0 && (state.kids[k].bank || 0) > 0) {
+          incoming.kids[k].bank = state.kids[k].bank;
+          incoming.kids[k].history = { ...state.kids[k].history, ...incoming.kids[k].history };
         }
       }
-      save(); render(); toast("Merged/imported backup!");
-    } catch { toast("Invalid JSON backup file."); }
-  };
-  reader.readAsText(file); event.target.value = "";
+      state = incoming;
+      saveLocalOnly(); render(); isPulling = false;
+      if (showToast) toast("Synced with Firebase!");
+    } else {
+      await pushCloudState();
+      if (showToast) toast("Uploaded initial state to Firebase!");
+    }
+  } catch { isPulling = false; }
 }
 
-function appendPin(id, ch) { const el = document.getElementById(id); if (el.value.length < 8) el.value += ch; }
-function clearPin(id) { document.getElementById(id).value = ""; }
-function loginKid(key) {
-  if (document.getElementById(key === "kid" ? "pinKid" : "pinTeen").value.trim() !== state.kids[key].pin) { toast("Wrong PIN/code!"); return; }
-  activeKid = key; view = "kid";
-  document.getElementById("pinKid").value = ""; document.getElementById("pinTeen").value = "";
-  render(); toast(`Welcome, ${state.kids[key].name}!`);
+function selectLoginProfile(p) {
+  loginProfile = p;
+  for (const id of ["kid", "teen", "parent"]) document.getElementById(`tile-${id}`).classList.toggle("active", id === p);
+  document.getElementById("loginPinInput").focus();
 }
-function loginParent() {
-  if (document.getElementById("pinParent").value.trim() !== state.parentPin) { toast("Wrong Parent PIN."); return; }
-  document.getElementById("pinParent").value = ""; view = "parent"; activeKid = null; render();
+function appendLoginPin(ch) { const el = document.getElementById("loginPinInput"); if (el.value.length < 8) el.value += ch; }
+function clearLoginPin() { document.getElementById("loginPinInput").value = ""; }
+function submitLoginProfile() {
+  const pin = document.getElementById("loginPinInput").value.trim();
+  if (loginProfile === "parent") {
+    if (pin !== state.parentPin) { toast("Wrong Parent PIN."); return; }
+    document.getElementById("loginPinInput").value = ""; view = "parent"; activeKid = null; render();
+  } else {
+    if (pin !== state.kids[loginProfile].pin) { toast("Wrong PIN."); return; }
+    document.getElementById("loginPinInput").value = ""; activeKid = loginProfile; view = "kid"; render();
+  }
 }
 function openParentGate() {
   if (view === "parent") return;
-  const pin = prompt("Enter Parent PIN:"); if (pin === null) return;
+  const pin = prompt("Enter Parent PIN:");
+  if (pin === null) return;
   if (pin.trim() !== state.parentPin) { toast("Wrong Parent PIN."); return; }
   view = "parent"; activeKid = null; render();
 }
 function openDashboard() { view = "dashboard"; activeKid = null; render(); }
 function openLoginView() { view = "login"; activeKid = null; render(); }
-function logout() { view = "login"; activeKid = null; render(); toast("Signed out."); }
+function logout() { view = "login"; activeKid = null; render(); }
 
 function saveKidName() {
   if (!activeKid) return;
-  const v = document.getElementById("kidNameInput").value.trim();
-  state.kids[activeKid].name = v || (activeKid === "kid" ? "Tim" : "Sortik31");
+  state.kids[activeKid].name = document.getElementById("kidNameInput").value.trim() || state.kids[activeKid].name;
   save(); render(); toast("Name saved!");
 }
-function setKidDayType(dt) {
-  if (!activeKid) return;
-  state.kids[activeKid].dayType = dt;
+
+function toggleWeekendDow(dow) {
+  const set = new Set(state.weekendDays || [0, 6]);
+  if (set.has(dow)) set.delete(dow); else set.add(dow);
+  state.weekendDays = [...set].sort();
   save(); render();
+}
+function setScheduleOverride(mode) { state.scheduleOverride = mode; save(); render(); toast(`Schedule mode: ${mode}`); }
+
+function getTotals(key) {
+  const k = state.kids[key];
+  const { mode } = resolveScheduleMode(k.lastDate || todayKey());
+  const sched = k.schedules[mode] || k.schedules.weekday;
+  let approved = 0, pending = 0;
+  for (const [id, sub] of Object.entries(k.submissions || {})) {
+    if (sub.status === "approved") approved += sub.earnedPts || 0;
+    if (sub.status === "pending") pending += sub.earnedPts || 0;
+  }
+  const wakeTask = sched.find(x => x.isWake);
+  const wakeLogged = wakeTask && k.submissions[wakeTask.id] ? k.submissions[wakeTask.id].loggedTime : null;
+  return { approved, pending, wakeLogged, mode };
+}
+
+function buildDaySnapshot(kidKey, dateStr) {
+  const k = state.kids[kidKey];
+  const { mode } = resolveScheduleMode(dateStr);
+  const sched = k.schedules[mode] || k.schedules.weekday;
+  const entries = [];
+  let approvedPts = 0, wakeTime = "—";
+  for (const t of sched) {
+    const sub = k.submissions[t.id];
+    if (!sub) continue;
+    if (t.isWake && sub.loggedTime) wakeTime = sub.loggedTime;
+    if (sub.status === "approved") approvedPts += sub.earnedPts || 0;
+    entries.push({ id: t.id, title: t.title, kind: "timed", loggedTime: sub.loggedTime, pts: sub.earnedPts || 0, status: sub.status });
+  }
+  for (const h of k.habits) {
+    const sub = k.submissions[h.id];
+    if (!sub) continue;
+    if (sub.status === "approved") approvedPts += sub.earnedPts || 0;
+    entries.push({ id: h.id, title: h.title, kind: "habit", pts: sub.earnedPts || 0, status: sub.status });
+  }
+  return { mode, approvedPts, wakeTime, bankAfter: k.bank, entries };
+}
+
+function startNewDay() {
+  const k = state.kids[activeKid];
+  const tKey = todayKey();
+  if (k.lastDate === tKey && !confirm("Archive today's entries into Previous Days and start a fresh sheet?")) return;
+  k.history[k.lastDate] = buildDaySnapshot(activeKid, k.lastDate);
+  k.submissions = {};
+  k.lastDate = tKey;
+  save(); render(); toast("Archived previous sheet & started new day!");
 }
 
 function openTimeModal(taskId) {
   const k = state.kids[activeKid];
-  const list = k.schedules[k.dayType] || k.schedules.weekday;
-  const task = list.find(t => t.id === taskId); if (!task) return;
-  const existing = k.submissions[taskId];
-  modalCtx = { taskId, task }; dialMode = "hour";
+  const { mode } = resolveScheduleMode(k.lastDate || todayKey());
+  const task = (k.schedules[mode] || k.schedules.weekday).find(t => t.id === taskId); if (!task) return;
+  modalCtx = { taskId, task, mode }; dialMode = "hour";
   document.getElementById("modalTitle").textContent = `${task.icon} ${task.title}`;
-  document.getElementById("modalMeta").textContent = `Baseline: ${task.baseTime} (${format12h(task.baseTime)}) · Base ${task.pts} pts`;
-  document.getElementById("modalTimeInput").value = (existing && existing.loggedTime) || task.baseTime;
+  document.getElementById("modalMeta").textContent = `Baseline ${task.baseTime} (${format12h(task.baseTime)}) · Base ${task.pts} pts`;
+  document.getElementById("modalTimeInput").value = k.submissions[taskId]?.loggedTime || task.baseTime;
   syncDialUI();
   document.getElementById("timeModal").classList.remove("hidden");
 }
@@ -867,25 +772,12 @@ function setAmPm(period) {
   let [h, m] = (el.value || "07:00").split(":").map(Number);
   if (period === "AM" && h >= 12) h -= 12;
   if (period === "PM" && h < 12) h += 12;
-  el.value = `${String(h).padStart(2,"0")}:${String(m||0).padStart(2,"0")}`;
-  syncDialUI();
-}
-function nudgeTime(mins) {
-  const el = document.getElementById("modalTimeInput");
-  el.value = fromMin(toMin(el.value || "07:00") + mins);
-  syncDialUI();
-}
-function setBaselineTime() { if (modalCtx) { document.getElementById("modalTimeInput").value = modalCtx.task.baseTime; syncDialUI(); } }
-function setNowTime() {
-  const d = new Date();
-  document.getElementById("modalTimeInput").value = `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
-  syncDialUI();
+  el.value = `${String(h).padStart(2,"0")}:${String(m||0).padStart(2,"0")}`; syncDialUI();
 }
 function syncDialUI() {
   if (!modalCtx) return;
   const hhmm = document.getElementById("modalTimeInput").value || modalCtx.task.baseTime;
-  const [h, m] = hhmm.split(":").map(Number);
-  const isPM = h >= 12; const h12 = h % 12 || 12;
+  const [h, m] = hhmm.split(":").map(Number); const isPM = h >= 12; const h12 = h % 12 || 12;
   document.getElementById("dialReadout").textContent = format12h(hhmm);
   document.getElementById("dialHourBtn").classList.toggle("active", dialMode === "hour");
   document.getElementById("dialMinBtn").classList.toggle("active", dialMode === "minute");
@@ -904,22 +796,16 @@ function syncDialUI() {
     labels += `<text x="${cx + rOuter * Math.cos(ang)}" y="${cy + rOuter * Math.sin(ang) + 4}" text-anchor="middle" font-size="13" font-weight="800" fill="#334155">${dialMode === "hour" ? val : String(val).padStart(2,"0")}</text>`;
   }
   const rad = ((dialMode === "hour" ? h12 * 30 : m * 6) - 90) * Math.PI / 180;
-  const hx = cx + rHand * Math.cos(rad), hy = cy + rHand * Math.sin(rad);
-  svg.innerHTML = `<circle cx="${cx}" cy="${cy}" r="112" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3" /><circle cx="${cx}" cy="${cy}" r="76" fill="none" stroke="#e2e8f0" stroke-dasharray="4 4" />${labels}<line x1="${cx}" y1="${cy}" x2="${hx}" y2="${hy}" stroke="#f97316" stroke-width="5" stroke-linecap="round" /><circle cx="${hx}" cy="${hy}" r="10" fill="#f97316" /><circle cx="${cx}" cy="${cy}" r="6" fill="#0f172a" />`;
+  svg.innerHTML = `<circle cx="${cx}" cy="${cy}" r="112" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3" />${labels}<line x1="${cx}" y1="${cy}" x2="${cx + rHand * Math.cos(rad)}" y2="${cy + rHand * Math.sin(rad)}" stroke="#f97316" stroke-width="5" stroke-linecap="round" /><circle cx="${cx}" cy="${cy}" r="6" fill="#0f172a" />`;
 }
 function handleDialPointer(evt) {
-  const svg = document.getElementById("rotaryDial");
-  const rect = svg.getBoundingClientRect();
-  const x = ((evt.clientX - rect.left) / rect.width) * 240 - 120;
-  const y = ((evt.clientY - rect.top) / rect.height) * 240 - 120;
+  const svg = document.getElementById("rotaryDial"); const rect = svg.getBoundingClientRect();
+  const x = ((evt.clientX - rect.left) / rect.width) * 240 - 120; const y = ((evt.clientY - rect.top) / rect.height) * 240 - 120;
   let deg = Math.atan2(y, x) * 180 / Math.PI + 90; if (deg < 0) deg += 360;
-  const input = document.getElementById("modalTimeInput");
-  let [h, m] = (input.value || "07:00").split(":").map(Number);
-  const isPM = h >= 12;
-  if (dialMode === "hour") { let h12 = Math.round(deg / 30) % 12 || 12; h = isPM ? (h12 === 12 ? 12 : h12 + 12) : (h12 === 12 ? 0 : h12); }
+  const input = document.getElementById("modalTimeInput"); let [h, m] = (input.value || "07:00").split(":").map(Number); const isPM = h >= 12;
+  if (dialMode === "hour") { const h12 = Math.round(deg / 30) % 12 || 12; h = isPM ? (h12 === 12 ? 12 : h12 + 12) : (h12 === 12 ? 0 : h12); }
   else { m = Math.round(deg / 6) % 60; }
-  input.value = `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}`;
-  syncDialUI();
+  input.value = `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}`; syncDialUI();
 }
 const dialEl = document.getElementById("rotaryDial");
 dialEl.addEventListener("pointerdown", e => { dialDragging = true; dialEl.setPointerCapture(e.pointerId); handleDialPointer(e); });
@@ -933,351 +819,207 @@ function confirmTimeSubmit() {
   const loggedTime = document.getElementById("modalTimeInput").value || task.baseTime;
   const adj = computeAdjustedPts(task.pts, task.baseTime, loggedTime);
   k.submissions[taskId] = { status: "pending", loggedTime, earnedPts: adj.pts };
+  k.history[k.lastDate] = buildDaySnapshot(activeKid, k.lastDate);
   save(); closeTimeModal(); render(); toast(`Submitted ${format12h(loggedTime)} (${adj.pts} pts)!`);
 }
 
-function toggleHabit(habitId, pts, title) {
-  const k = state.kids[activeKid]; const cur = k.submissions[habitId];
-  if (cur && cur.status === "approved") { toast("Already approved!"); return; }
-  if (cur && cur.status === "pending") { delete k.submissions[habitId]; toast("Withdrew pending habit."); }
-  else { k.submissions[habitId] = { status: "pending", earnedPts: pts }; toast(`Submitted "${title}"!`); }
+function toggleHabit(id, pts, title) {
+  const k = state.kids[activeKid]; const cur = k.submissions[id];
+  if (cur?.status === "approved") return;
+  if (cur?.status === "pending") delete k.submissions[id];
+  else k.submissions[id] = { status: "pending", earnedPts: pts };
+  k.history[k.lastDate] = buildDaySnapshot(activeKid, k.lastDate);
   save(); render();
 }
 
 function requestReward(rewardId) {
   const r = REWARDS.find(x => x.id === rewardId); const k = state.kids[activeKid];
   if (!r || k.bank < r.cost) return;
-  k.redemptions.unshift({ id: `${Date.now()}-${Math.random().toString(36).slice(2,6)}`, title: r.title, cost: r.cost, status: "pending", date: todayKey().slice(5) });
-  save(); render(); toast(`Requested "${r.title}"!`);
+  k.redemptions.unshift({ id: Date.now().toString(36), title: r.title, cost: r.cost, status: "pending", date: todayKey() });
+  save(); render(); toast(`Requested ${r.title}`);
 }
 
-function getTotals(key) {
-  const k = state.kids[key];
-  const allSched = [...k.schedules.weekday, ...k.schedules.weekend];
-  const allIds = [...allSched.map(x => x.id), ...k.habits.map(x => x.id)];
-  let approved = 0, pending = 0;
-  for (const id of allIds) {
-    const sub = k.submissions[id];
-    if (!sub) continue;
-    if (sub.status === "approved") approved += sub.earnedPts;
-    if (sub.status === "pending") pending += sub.earnedPts;
-  }
-  const activeSched = k.schedules[k.dayType] || k.schedules.weekday;
-  const wakeTask = activeSched.find(x => x.isWake);
-  const wakeLogged = wakeTask && k.submissions[wakeTask.id] ? k.submissions[wakeTask.id].loggedTime : null;
-  return { approved, pending, wakeLogged };
+function approveSub(kidKey, id) {
+  const k = state.kids[kidKey]; const sub = k.submissions[id]; if (!sub || sub.status !== "pending") return;
+  sub.status = "approved"; k.bank += sub.earnedPts;
+  k.history[k.lastDate] = buildDaySnapshot(kidKey, k.lastDate);
+  save(); render(); toast(`Approved +${sub.earnedPts} pts!`);
 }
+function rejectSub(kidKey, id) { delete state.kids[kidKey].submissions[id]; save(); render(); toast("Returned."); }
+function approveRed(kidKey, redId) { const k = state.kids[kidKey]; const r = k.redemptions.find(x => x.id === redId); if (!r || k.bank < r.cost) return; k.bank -= r.cost; r.status = "approved"; save(); render(); }
+function rejectRed(kidKey, redId) { const r = state.kids[kidKey].redemptions.find(x => x.id === redId); if (r) r.status = "rejected"; save(); render(); }
 
-function startNewDay() {
-  const k = state.kids[activeKid]; const tKey = todayKey();
-  if (k.lastDate === tKey) { toast("Already on today's sheet!"); return; }
-  const { approved, wakeLogged } = getTotals(activeKid);
-  const wakeTask = (k.schedules[k.dayType] || k.schedules.weekday).find(x => x.isWake);
-  if (!confirm(`Close ${k.lastDate} (${approved} pts) and save to trend history?`)) return;
-  k.trend.push({ date: k.lastDate.slice(5), pts: approved, wake: wakeLogged || (wakeTask ? wakeTask.baseTime : "07:00") });
-  k.trend = k.trend.slice(-30);
-  k.submissions = {}; k.lastDate = tKey;
-  save(); render();
-}
-
-function approveSub(kidKey, id) { const k = state.kids[kidKey]; const sub = k.submissions[id]; if (!sub || sub.status !== "pending") return; sub.status = "approved"; k.bank += sub.earnedPts; save(); render(); toast(`Approved +${sub.earnedPts} pts for ${k.name}!`); }
-function rejectSub(kidKey, id) { delete state.kids[kidKey].submissions[id]; save(); render(); toast("Returned submission."); }
-function approveRed(kidKey, redId) { const k = state.kids[kidKey]; const r = k.redemptions.find(x => x.id === redId); if (!r || r.status !== "pending" || k.bank < r.cost) return; k.bank -= r.cost; r.status = "approved"; save(); render(); toast(`Approved ${r.title}!`); }
-function rejectRed(kidKey, redId) { const r = state.kids[kidKey].redemptions.find(x => x.id === redId); if (!r || r.status !== "pending") return; r.status = "rejected"; save(); render(); toast(`Declined ${r.title}.`); }
-
-function toggleNewTaskTimeField() { document.getElementById("newTaskTimeWrap").style.display = document.getElementById("newTaskType").value === "schedule" ? "grid" : "none"; }
 function addParentTask() {
   const type = document.getElementById("newTaskType").value;
   const icon = document.getElementById("newTaskIcon").value.trim() || "⭐";
   const title = document.getElementById("newTaskTitle").value.trim();
   const baseTime = document.getElementById("newTaskTime").value || "16:30";
   const pts = Math.max(1, Number(document.getElementById("newTaskPts").value) || 10);
-  if (!title) { toast("Enter a task title first."); return; }
-  const k = state.kids[configKid];
-  const id = `custom_${configDay}_${Date.now().toString(36)}`;
+  if (!title) return;
+  const k = state.kids[configKid]; const id = `custom_${Date.now().toString(36)}`;
   if (type === "schedule") k.schedules[configDay].push({ id, icon, baseTime, title, pts, custom: true });
   else k.habits.push({ id, icon, title, pts, custom: true });
   document.getElementById("newTaskTitle").value = "";
-  save(); render(); toast(`Added "${title}" for ${k.name}!`);
-}
-function deleteCustomTask(kidKey, dayType, id, kind) {
-  const k = state.kids[kidKey];
-  if (kind === "schedule") k.schedules[dayType] = k.schedules[dayType].filter(x => x.id !== id);
-  else k.habits = k.habits.filter(x => x.id !== id);
-  delete k.submissions[id]; save(); render(); toast("Removed custom task.");
-}
-function updateScheduleConfig(kidKey, dayType, taskId, field, value) {
-  const item = state.kids[kidKey].schedules[dayType].find(x => x.id === taskId); if (!item) return;
-  if (field === "baseTime") item.baseTime = value || "07:00";
-  if (field === "pts") item.pts = Math.max(1, Number(value) || 1);
-  save(); render();
-}
-function updateKidPin(kidKey) { const val = document.getElementById(kidKey === "kid" ? "setPinKid" : "setPinTeen").value.trim(); if (val.length < 4) { toast("Min 4 chars."); return; } state.kids[kidKey].pin = val; save(); toast("Passcode saved."); }
-function updateParentPin() { const val = document.getElementById("setPinParent").value.trim(); if (val.length < 4) { toast("Min 4 chars."); return; } state.parentPin = val; document.getElementById("setPinParent").value = ""; save(); toast("Parent PIN saved."); }
-
-function setRange(n) { trendRange = n; document.getElementById("pts7Btn").classList.toggle("active", n === 7); document.getElementById("pts14Btn").classList.toggle("active", n === 14); renderCharts(state.kids[activeKid]); }
-function setAuditKid(k) { auditKid = k; document.getElementById("auditKidBtn").className = `btn btn-sm ${k==="kid"?"":"btn-secondary"}`; document.getElementById("auditTeenBtn").className = `btn btn-sm ${k==="teen"?"":"btn-secondary"}`; renderAudit(); }
-function setConfigKid(k) { configKid = k; document.getElementById("cfgKidBtn").className = `btn btn-sm ${k==="kid"?"":"btn-secondary"}`; document.getElementById("cfgTeenBtn").className = `btn btn-sm ${k==="teen"?"":"btn-secondary"}`; renderConfig(); }
-function setConfigDay(dt) { configDay = dt; document.getElementById("cfgDayWeekdayBtn").classList.toggle("active", dt === "weekday"); document.getElementById("cfgDayWeekendBtn").classList.toggle("active", dt === "weekend"); renderConfig(); }
-
-function renderCharts(kid) {
-  const { approved, wakeLogged } = getTotals(activeKid);
-  const wakeTask = (kid.schedules[kid.dayType] || kid.schedules.weekday).find(x => x.isWake);
-  const baseWake = wakeTask ? wakeTask.baseTime : "07:00";
-  const series = [...kid.trend.slice(-trendRange), { date: "Today", pts: approved, wake: wakeLogged || baseWake }];
-
-  const ptsSvg = document.getElementById("ptsChart");
-  const maxPts = Math.max(100, ...series.map(d => d.pts));
-  const w = 440, h = 135, padX = 26, padY = 16;
-  const coordsPts = series.map((d, i) => `${padX + (i / Math.max(1, series.length - 1)) * (w - padX)},${padY + (1 - d.pts / maxPts) * (h - padY)}`).join(" ");
-  const bars = series.map((d, i) => {
-    const x = padX + (i / Math.max(1, series.length - 1)) * (w - padX) - 6;
-    const bh = (d.pts / maxPts) * (h - padY);
-    return `<rect x="${x}" y="${h - bh + padY}" width="12" height="${bh}" rx="4" fill="#cbd5e1" /><text x="${x + 6}" y="164" font-size="9" text-anchor="middle" fill="#64748b">${d.date}</text>`;
-  }).join("");
-  ptsSvg.innerHTML = `${bars}<polyline fill="none" stroke="#0f766e" stroke-width="3" points="${coordsPts}" />`;
-
-  document.getElementById("wakeBaseChip").textContent = `Target ${baseWake}`;
-  const wakeSvg = document.getElementById("wakeChart");
-  const mins = series.map(d => toMin(d.wake)); const baseM = toMin(baseWake);
-  const minM = Math.min(baseM - 60, ...mins) - 15; const maxM = Math.max(baseM + 90, ...mins) + 15;
-  const baseY = padY + ((baseM - minM) / Math.max(1, maxM - minM)) * (h - padY);
-  const coordsWake = mins.map((m, i) => `${padX + (i / Math.max(1, series.length - 1)) * (w - padX)},${padY + ((m - minM) / Math.max(1, maxM - minM)) * (h - padY)}`).join(" ");
-  const dots = series.map((d, i) => {
-    const x = padX + (i / Math.max(1, series.length - 1)) * (w - padX);
-    const y = padY + ((toMin(d.wake) - minM) / Math.max(1, maxM - minM)) * (h - padY);
-    return `<circle cx="${x}" cy="${y}" r="4.5" fill="${toMin(d.wake) > baseM ? "#dc2626" : "#059669"}" /><text x="${x}" y="164" font-size="9" text-anchor="middle" fill="#64748b">${d.date}</text>`;
-  }).join("");
-  wakeSvg.innerHTML = `<line x1="${padX}" y1="${baseY}" x2="${w + 10}" y2="${baseY}" stroke="#f97316" stroke-dasharray="5 4" stroke-width="2" /><polyline fill="none" stroke="#334155" stroke-width="2.5" points="${coordsWake}" />${dots}`;
+  save(); render(); toast("Task added!");
 }
 
-function renderAudit() {
-  const k = state.kids[auditKid];
-  const list = k.schedules[k.dayType] || k.schedules.weekday;
-  document.getElementById("auditBody").innerHTML = list.map(t => {
-    const sub = k.submissions[t.id];
-    if (!sub || !sub.loggedTime) return `<tr><td>${t.icon} ${t.title}</td><td>${t.baseTime}</td><td>—</td><td>—</td><td>0 / ${t.pts}</td><td><span class="chip">Not logged</span></td></tr>`;
-    const adj = computeAdjustedPts(t.pts, t.baseTime, sub.loggedTime);
-    const deltaStr = adj.delta === 0 ? "0m" : (adj.delta > 0 ? `+${adj.delta}m late` : `${adj.delta}m early`);
-    return `<tr><td>${t.icon} ${t.title}</td><td>${t.baseTime}</td><td><strong>${sub.loggedTime}</strong></td><td><span class="chip ${adj.delta > 0 ? "late" : "ok"}">${deltaStr}</span></td><td>${sub.earnedPts} / ${t.pts} pts</td><td><span class="chip ${sub.status === "approved" ? "ok" : "warn"}">${sub.status}</span></td></tr>`;
-  }).join("");
+function exportHistory() {
+  const blob = new Blob([JSON.stringify({ version: STORAGE_KEY, exportedAt: new Date().toISOString(), data: state }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `habit-quest-${todayKey()}.json`; a.click();
+}
+function importHistory(evt) {
+  const file = evt.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      const inc = normalizeState(parsed?.data || parsed);
+      for (const key of ["kid", "teen"]) {
+        state.kids[key].history = { ...state.kids[key].history, ...inc.kids[key].history };
+        if ((inc.kids[key].bank || 0) > (state.kids[key].bank || 0)) state.kids[key].bank = inc.kids[key].bank;
+        if (Object.keys(inc.kids[key].submissions || {}).length) state.kids[key].submissions = { ...state.kids[key].submissions, ...inc.kids[key].submissions };
+      }
+      save(); render(); toast("Merged backup!");
+    } catch { toast("Invalid JSON file."); }
+  };
+  reader.readAsText(file); evt.target.value = "";
 }
 
-function renderConfig() {
-  const k = state.kids[configKid];
-  const schedRows = k.schedules[configDay].map(t => `
-    <div class="config-row">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <strong>${t.icon} ${t.title}</strong>
-        ${t.custom ? `<button class="btn btn-sm btn-reject" type="button" onclick="deleteCustomTask('${configKid}','${configDay}','${t.id}','schedule')">Remove</button>` : ""}
-      </div>
-      <div class="config-inputs">
-        <label style="font-size:0.8rem;">Baseline <input type="time" value="${t.baseTime}" onchange="updateScheduleConfig('${configKid}','${configDay}','${t.id}','baseTime',this.value)" /></label>
-        <label style="font-size:0.8rem;">Base Pts <input type="number" min="1" max="50" style="width:68px;" value="${t.pts}" onchange="updateScheduleConfig('${configKid}','${configDay}','${t.id}','pts',this.value)" /></label>
-      </div>
+function renderHistoryBlock(kidKey, datesId, detailId, selectedRef, setSelected) {
+  const hist = state.kids[kidKey].history || {};
+  const dates = Object.keys(hist).sort().reverse();
+  const activeDate = selectedRef && hist[selectedRef] ? selectedRef : dates[0];
+  if (activeDate) setSelected(activeDate);
+
+  document.getElementById(datesId).innerHTML = dates.length ? dates.map(d => {
+    const rec = hist[d];
+    return `<button type="button" class="day-btn ${d === activeDate ? "active" : ""}" onclick="selectHistoryDate('${kidKey}','${d}')"><span>${d}</span><span class="chip">${rec.approvedPts || 0} pts</span></button>`;
+  }).join("") : `<div class="task-sub">No previous days archived yet.</div>`;
+
+  if (!activeDate) { document.getElementById(detailId).innerHTML = ""; return; }
+  const rec = hist[activeDate];
+  const rows = (rec.entries || []).map(e => `<tr><td>${e.title}</td><td>${e.loggedTime ? format12h(e.loggedTime) : "Habit"}</td><td><strong>${e.pts} pts</strong></td><td><span class="chip ${e.status === "approved" ? "ok" : "warn"}">${e.status}</span></td></tr>`).join("");
+  document.getElementById(detailId).innerHTML = `
+    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+      <strong>Date: ${activeDate} (${rec.mode || "weekday"})</strong>
+      <span class="chip">Approved: ${rec.approvedPts || 0} pts · Wake: ${rec.wakeTime || "—"} · Bank: ${rec.bankAfter ?? "—"}</span>
     </div>
-  `).join("");
-  const habitRows = k.habits.filter(h => h.custom).map(h => `
-    <div class="config-row">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <strong>${h.icon} ${h.title} <span class="chip">Habit · ${h.pts} pts</span></strong>
-        <button class="btn btn-sm btn-reject" type="button" onclick="deleteCustomTask('${configKid}','${configDay}','${h.id}','habit')">Remove</button>
-      </div>
-    </div>
-  `).join("");
-  document.getElementById("scheduleConfig").innerHTML = schedRows + habitRows;
+    <table class="audit"><thead><tr><th>Entry</th><th>Time</th><th>Points</th><th>Status</th></tr></thead><tbody>${rows || `<tr><td colspan="4">No entries</td></tr>`}</tbody></table>
+  `;
 }
-
-function renderDashboard() {
-  document.getElementById("dashboardCards").innerHTML = ["kid", "teen"].map(key => {
-    const k = state.kids[key];
-    const { approved, pending, wakeLogged } = getTotals(key);
-    const pendingReds = k.redemptions.filter(r => r.status === "pending").length;
-    const avgPts = k.trend.length ? Math.round(k.trend.reduce((s, d) => s + d.pts, 0) / k.trend.length) : 0;
-    return `
-      <div class="login-card">
-        <div class="login-head">
-          <div class="avatar">${key === "kid" ? "☀️" : "🌙"}</div>
-          <div>
-            <strong>${k.name}</strong>
-            <div class="task-sub">Schedule: ${k.dayType} · Last sheet: ${k.lastDate}</div>
-          </div>
-        </div>
-        <div>Bank: <strong>${k.bank} pts</strong> · Today: <strong>${approved} pts</strong> · 14d Avg: <strong>${avgPts} pts</strong></div>
-        <div class="task-sub">Logged Wake: <strong>${wakeLogged || "--:--"}</strong> · Pending: <strong>${pending} pts</strong> (${pendingReds} rewards)</div>
-      </div>
-    `;
-  }).join("");
+function selectHistoryDate(kidKey, d) {
+  if (view === "parent") selectedParentHistoryDate = d;
+  else selectedKidHistoryDate = d;
+  render();
 }
-
-function countPending() {
-  let c = 0;
-  for (const key of ["kid", "teen"]) {
-    const k = state.kids[key];
-    c += Object.values(k.submissions).filter(s => s.status === "pending").length;
-    c += k.redemptions.filter(r => r.status === "pending").length;
-  }
-  return c;
-}
+function setHistoryKid(k) { historyKid = k; selectedParentHistoryDate = null; render(); }
+function setConfigKid(k) { configKid = k; render(); }
+function setConfigDay(d) { configDay = d; render(); }
 
 function render() {
+  const schedInfo = resolveScheduleMode(todayKey());
+  document.getElementById("wrdsbBanner").textContent = schedInfo.label;
+  document.getElementById("dashDate").textContent = todayKey();
   document.body.classList.remove("mode-kid", "mode-teen", "mode-parent");
-  if (view === "parent") document.body.classList.add("mode-parent");
-  else if (activeKid === "teen") document.body.classList.add("mode-teen");
-  else document.body.classList.add("mode-kid");
+  document.body.classList.add(view === "parent" ? "mode-parent" : activeKid === "teen" ? "mode-teen" : "mode-kid");
 
-  document.getElementById("pendingTotal").textContent = countPending();
+  let pendingCount = 0;
+  for (const key of ["kid", "teen"]) {
+    pendingCount += Object.values(state.kids[key].submissions).filter(s => s.status === "pending").length;
+    pendingCount += state.kids[key].redemptions.filter(r => r.status === "pending").length;
+  }
+  document.getElementById("pendingTotal").textContent = pendingCount;
   document.getElementById("loginKidName").textContent = state.kids.kid.name;
   document.getElementById("loginTeenName").textContent = state.kids.teen.name;
-  document.getElementById("dashboardView").classList.toggle("hidden", view !== "dashboard");
+
   document.getElementById("loginView").classList.toggle("hidden", view !== "login");
+  document.getElementById("dashboardView").classList.toggle("hidden", view !== "dashboard");
   document.getElementById("kidView").classList.toggle("hidden", view !== "kid");
   document.getElementById("parentView").classList.toggle("hidden", view !== "parent");
 
   if (view === "dashboard") {
-    document.getElementById("modeOrb").textContent = "📊";
-    document.getElementById("headerTitle").textContent = "✦ FAMILY DASHBOARD";
-    document.getElementById("headerSub").textContent = "Side-by-side summary for Tim & Sortik31";
-    renderDashboard();
-    return;
-  }
-
-  if (view === "login") {
-    document.getElementById("modeOrb").textContent = "🌟";
-    document.getElementById("headerTitle").textContent = "✦ HABIT QUEST";
-    document.getElementById("headerSub").textContent = "Rotary dial time logging, dashboard & Firebase sync";
+    document.getElementById("dashboardCards").innerHTML = ["kid", "teen"].map(key => {
+      const k = state.kids[key]; const t = getTotals(key); const info = resolveScheduleMode(k.lastDate || todayKey());
+      return `<div class="profile-tile"><strong>${key === "kid" ? "☀️" : "🌙"} ${k.name}</strong><span class="task-sub">Sheet: ${k.lastDate} · ${info.label}</span><div>Bank: <strong>${k.bank} pts</strong> · Today: <strong>${t.approved} pts</strong></div><span class="task-sub">Pending: ${t.pending} pts · Wake: ${t.wakeLogged || "--:--"}</span></div>`;
+    }).join("");
     return;
   }
 
   if (view === "kid" && activeKid) {
-    const k = state.kids[activeKid]; const dt = k.dayType || "weekday";
-    const sched = k.schedules[dt] || k.schedules.weekday;
-    const { approved, pending, wakeLogged } = getTotals(activeKid);
-    const pendingReds = k.redemptions.filter(r => r.status === "pending").reduce((s, r) => s + r.cost, 0);
-    const avail = Math.max(0, k.bank - pendingReds);
-    const pct = Math.min(100, Math.round((approved / 100) * 100));
-
-    document.getElementById("modeOrb").textContent = activeKid === "kid" ? "☀️" : "🌙";
+    const k = state.kids[activeKid]; const info = resolveScheduleMode(k.lastDate || todayKey());
+    const sched = k.schedules[info.mode] || k.schedules.weekday; const t = getTotals(activeKid);
     document.getElementById("headerTitle").textContent = `✦ ${k.name.toUpperCase()} — QUEST TRACK`;
-    document.getElementById("headerSub").textContent = `Sheet: ${k.lastDate} · ${dt === "weekend" ? "Weekend / Holiday" : "Weekday"}`;
+    document.getElementById("headerSub").textContent = `Active Sheet: ${k.lastDate} · ${info.label}`;
+    document.getElementById("activeSheetChip").textContent = `Viewing: ${k.lastDate}`;
+    document.getElementById("scheduleReasonChip").textContent = info.label;
+    document.getElementById("schedModeLabel").textContent = info.mode === "weekend" ? "Holiday / Weekend" : "Weekday";
     document.getElementById("kidNameInput").value = k.name;
-    document.getElementById("dayWeekdayBtn").classList.toggle("active", dt === "weekday");
-    document.getElementById("dayWeekendBtn").classList.toggle("active", dt === "weekend");
-    document.getElementById("schedModeLabel").textContent = dt === "weekend" ? "Weekend / Holiday" : "Weekday";
-
-    document.getElementById("todayPts").textContent = approved;
-    document.getElementById("pendingPts").textContent = pending;
+    document.getElementById("todayPts").textContent = t.approved;
+    document.getElementById("pendingPts").textContent = t.pending;
     document.getElementById("bankPts").textContent = k.bank;
-    document.getElementById("wakeStat").textContent = wakeLogged || "--:--";
+    document.getElementById("wakeStat").textContent = t.wakeLogged || "--:--";
+    const pct = Math.min(100, Math.round((t.approved / 100) * 100));
     document.getElementById("pctLabel").textContent = `${pct}%`;
     document.getElementById("barFill").style.width = `${pct}%`;
-    document.getElementById("bankChip").textContent = `${avail} pts available`;
+    document.getElementById("bankChip").textContent = `${k.bank} pts available`;
 
-    document.getElementById("scheduleList").innerHTML = sched.map(t => {
-      const sub = k.submissions[t.id]; const status = sub ? sub.status : "none";
-      const adj = sub && sub.loggedTime ? computeAdjustedPts(t.pts, t.baseTime, sub.loggedTime) : null;
-      return `
-        <div class="task-card ${status}">
-          <div class="task-top">
-            <div>
-              <div class="task-meta">${t.icon} Baseline ${t.baseTime} · Base ${t.pts} pts ${t.custom ? "· Custom" : ""}</div>
-              <div class="task-title">${t.title}</div>
-              <div class="task-sub">${sub && sub.loggedTime ? `Logged: <strong>${format12h(sub.loggedTime)}</strong> (${adj.label} · ${sub.earnedPts} pts)` : "Spin the dial when you finish"}</div>
-            </div>
-            <span class="chip ${status === "approved" ? "ok" : status === "pending" ? "warn" : ""}">${status === "approved" ? `✓ ${sub.earnedPts} pts` : status === "pending" ? "⏳ Pending" : "Open"}</span>
-          </div>
-          <div class="task-actions">
-            <button type="button" class="btn btn-sm" ${status === "approved" ? "disabled" : ""} onclick="openTimeModal('${t.id}')">${sub && sub.loggedTime ? "Edit on Dial" : "Dial Time"}</button>
-          </div>
-        </div>
-      `;
+    document.getElementById("scheduleList").innerHTML = sched.map(task => {
+      const sub = k.submissions[task.id]; const status = sub?.status || "none";
+      return `<div class="task-card ${status}"><div class="task-top"><div><div class="task-meta">${task.icon} Base ${task.baseTime} · ${task.pts} pts</div><div class="task-title">${task.title}</div><div class="task-sub">${sub?.loggedTime ? `Logged ${format12h(sub.loggedTime)} (${sub.earnedPts} pts)` : "Tap to log with dial"}</div></div><button type="button" class="btn btn-sm" ${status === "approved" ? "disabled" : ""} onclick="openTimeModal('${task.id}')">${status === "approved" ? "✓ Done" : "Dial"}</button></div></div>`;
     }).join("");
 
-    document.getElementById("habitChip").textContent = `${k.habits.filter(h => k.submissions[h.id]?.status === "approved").length}/${k.habits.length} approved`;
+    document.getElementById("habitChip").textContent = `${k.habits.filter(h => k.submissions[h.id]?.status === "approved").length}/${k.habits.length}`;
     document.getElementById("habitList").innerHTML = k.habits.map(h => {
-      const sub = k.submissions[h.id]; const status = sub ? sub.status : "none";
-      return `
-        <div class="task-card ${status}">
-          <div class="task-top">
-            <div><div class="task-meta">${h.icon} ${h.title}</div><div class="task-sub">+${h.pts} pts</div></div>
-            <button type="button" class="btn btn-sm ${status === "approved" ? "btn-approve" : "btn-secondary"}" ${status === "approved" ? "disabled" : ""} onclick="toggleHabit('${h.id}', ${h.pts}, '${h.title.replace(/'/g, "\\'")}')">
-              ${status === "approved" ? "✓ Approved" : status === "pending" ? "⏳ Pending" : "Submit"}
-            </button>
-          </div>
-        </div>
-      `;
+      const sub = k.submissions[h.id]; const status = sub?.status || "none";
+      return `<div class="task-card ${status}"><div class="task-top"><div><div class="task-title">${h.icon} ${h.title}</div><div class="task-sub">+${h.pts} pts</div></div><button type="button" class="btn btn-sm ${status === "approved" ? "btn-approve" : "btn-secondary"}" ${status === "approved" ? "disabled" : ""} onclick="toggleHabit('${h.id}',${h.pts},'${h.title.replace(/'/g,"\\'")}')">${status === "approved" ? "✓ Approved" : status === "pending" ? "Pending" : "Submit"}</button></div></div>`;
     }).join("");
 
-    document.getElementById("rewardList").innerHTML = REWARDS.map(r => `
-      <div class="reward">
-        <div><strong>${r.icon} ${r.title}</strong><div style="font-size:0.82rem;color:var(--muted);margin-top:4px;">${r.cost} pts</div></div>
-        <button type="button" class="btn" ${avail < r.cost ? "disabled" : ""} onclick="requestReward('${r.id}')">Request</button>
-      </div>
-    `).join("");
+    const histDays = Object.keys(k.history || {});
+    document.getElementById("kidHistoryCount").textContent = `${histDays.length} saved days`;
+    renderHistoryBlock(activeKid, "kidHistoryDates", "kidHistoryDetail", selectedKidHistoryDate, d => selectedKidHistoryDate = d);
 
-    renderCharts(k);
+    document.getElementById("rewardList").innerHTML = REWARDS.map(r => `<div class="profile-tile"><strong>${r.icon} ${r.title}</strong><span class="task-sub">${r.cost} pts</span><button type="button" class="btn btn-sm" ${k.bank < r.cost ? "disabled" : ""} onclick="requestReward('${r.id}')">Request</button></div>`).join("");
     return;
   }
 
   if (view === "parent") {
-    document.getElementById("modeOrb").textContent = "🛡️";
     document.getElementById("headerTitle").textContent = "✦ PARENT CONSOLE";
-    document.getElementById("headerSub").textContent = "Approve submissions, audit time spent, merge/import & tune";
+    document.getElementById("headerSub").textContent = `Today: ${todayKey()} · ${schedInfo.label}`;
 
-    const cards = [];
+    document.getElementById("weekendDowPicks").innerHTML = DOW_LABELS.map((lbl, idx) => `<button type="button" class="dow-pill ${(state.weekendDays || [0,6]).includes(idx) ? "active" : ""}" onclick="toggleWeekendDow(${idx})">${lbl}</button>`).join("");
+    document.getElementById("ovAutoBtn").classList.toggle("active", state.scheduleOverride === "auto");
+    document.getElementById("ovWeekdayBtn").classList.toggle("active", state.scheduleOverride === "weekday");
+    document.getElementById("ovWeekendBtn").classList.toggle("active", state.scheduleOverride === "weekend");
+
+    const queue = [];
     for (const key of ["kid", "teen"]) {
       const k = state.kids[key];
       const allSched = [...k.schedules.weekday, ...k.schedules.weekend];
-      for (const t of allSched) {
-        const sub = k.submissions[t.id];
-        if (sub && sub.status === "pending") {
-          const adj = computeAdjustedPts(t.pts, t.baseTime, sub.loggedTime || t.baseTime);
-          cards.push(`<div class="queue-card">
-            <div><span class="chip warn">Timed</span> <strong>${k.name}</strong> · ${t.icon} ${t.title} · Logged <strong>${format12h(sub.loggedTime)}</strong> vs ${t.baseTime} (${adj.label}) → <strong>${sub.earnedPts} pts</strong></div>
-            <div style="display:flex;gap:8px;">
-              <button class="btn btn-approve" type="button" onclick="approveSub('${key}','${t.id}')">Approve</button>
-              <button class="btn btn-reject" type="button" onclick="rejectSub('${key}','${t.id}')">Reject</button>
-            </div>
-          </div>`);
-        }
-      }
-      for (const h of k.habits) {
-        const sub = k.submissions[h.id];
-        if (sub && sub.status === "pending") {
-          cards.push(`<div class="queue-card">
-            <div><span class="chip">Habit</span> <strong>${k.name}</strong> · ${h.icon} ${h.title} (+${sub.earnedPts} pts)</div>
-            <div style="display:flex;gap:8px;">
-              <button class="btn btn-approve" type="button" onclick="approveSub('${key}','${h.id}')">Approve</button>
-              <button class="btn btn-reject" type="button" onclick="rejectSub('${key}','${h.id}')">Reject</button>
-            </div>
-          </div>`);
-        }
+      for (const [id, sub] of Object.entries(k.submissions)) {
+        if (sub.status !== "pending") continue;
+        const item = allSched.find(x => x.id === id) || k.habits.find(x => x.id === id);
+        queue.push(`<div class="queue-card"><div><strong>${k.name}</strong> · ${item?.title || id} (${sub.earnedPts} pts)</div><div style="display:flex;gap:8px;"><button class="btn btn-sm btn-approve" onclick="approveSub('${key}','${id}')">Approve</button><button class="btn btn-sm btn-reject" onclick="rejectSub('${key}','${id}')">Reject</button></div></div>`);
       }
       for (const r of k.redemptions) {
-        if (r.status === "pending") {
-          cards.push(`<div class="queue-card">
-            <div><span class="chip">Reward</span> <strong>${k.name}</strong> · ${r.title} (-${r.cost} pts · Bank: ${k.bank})</div>
-            <div style="display:flex;gap:8px;">
-              <button class="btn btn-approve" type="button" onclick="approveRed('${key}','${r.id}')">Approve</button>
-              <button class="btn btn-reject" type="button" onclick="rejectRed('${key}','${r.id}')">Decline</button>
-            </div>
-          </div>`);
-        }
+        if (r.status === "pending") queue.push(`<div class="queue-card"><div><strong>${k.name}</strong> · Reward: ${r.title} (-${r.cost} pts)</div><div style="display:flex;gap:8px;"><button class="btn btn-sm btn-approve" onclick="approveRed('${key}','${r.id}')">Approve</button><button class="btn btn-sm btn-reject" onclick="rejectRed('${key}','${r.id}')">Decline</button></div></div>`);
       }
     }
-    document.getElementById("approvalQueue").innerHTML = cards.length ? cards.join("") : `<div class="queue-card"><span style="color:var(--muted);">No pending approvals.</span></div>`;
-    document.getElementById("setPinKid").value = state.kids.kid.pin;
-    document.getElementById("setPinTeen").value = state.kids.teen.pin;
-    renderAudit();
-    renderConfig();
+    document.getElementById("approvalQueue").innerHTML = queue.length ? queue.join("") : `<div class="task-sub">No pending approvals.</div>`;
+
+    document.getElementById("histKidBtn").className = `btn btn-sm ${historyKid === "kid" ? "" : "btn-secondary"}`;
+    document.getElementById("histTeenBtn").className = `btn btn-sm ${historyKid === "teen" ? "" : "btn-secondary"}`;
+    renderHistoryBlock(historyKid, "parentHistoryDates", "parentHistoryDetail", selectedParentHistoryDate, d => selectedParentHistoryDate = d);
+
+    document.getElementById("cfgKidBtn").className = `btn btn-sm ${configKid === "kid" ? "" : "btn-secondary"}`;
+    document.getElementById("cfgTeenBtn").className = `btn btn-sm ${configKid === "teen" ? "" : "btn-secondary"}`;
+    document.getElementById("cfgDayWeekdayBtn").classList.toggle("active", configDay === "weekday");
+    document.getElementById("cfgDayWeekendBtn").classList.toggle("active", configDay === "weekend");
+    document.getElementById("scheduleConfig").innerHTML = state.kids[configKid].schedules[configDay].map(t => `<div class="task-card"><strong>${t.icon} ${t.title}</strong><span class="task-sub">Base ${t.baseTime} · ${t.pts} pts</span></div>`).join("");
   }
 }
 
 render();
 pullCloudState(false);
-document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) pullCloudState(false);
-});
 </script>
 </body>
 </html>
