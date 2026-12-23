@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Habit Quest — Rotary Dial, Weekend Mode & Custom Tasks</title>
+<title>Habit Quest — Rotary Dial, Dashboard & Cloud Sync</title>
 <style>
   :root {
     --bg: #eef2f7;
@@ -162,7 +162,6 @@
   .add-task-box label { display: grid; gap: 4px; font-size: 0.78rem; font-weight: 700; color: var(--muted); }
   .add-task-box input, .add-task-box select { border: 1.5px solid #cbd5e1; border-radius: 9px; padding: 7px 9px; font-weight: 700; background: #fff; color: var(--ink); }
 
-  /* Rotary Dial Modal */
   .modal-backdrop {
     position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58);
     display: grid; place-items: center; padding: 16px; z-index: 80;
@@ -193,18 +192,32 @@
       <div class="mode-orb" id="modeOrb">🌟</div>
       <div>
         <h1 id="headerTitle">✦ HABIT QUEST</h1>
-        <div class="subtitle" id="headerSub">Rotary dial time logging, weekend/holiday schedules &amp; parent approvals</div>
+        <div class="subtitle" id="headerSub">Rotary dial time logging, dashboard &amp; Firebase sync</div>
       </div>
     </div>
     <div class="top-actions">
+      <button class="pill-btn" type="button" onclick="openDashboard()">📊 Dashboard</button>
       <button class="pill-btn" type="button" onclick="openLoginView()">Switch Account</button>
+      <button class="pill-btn" type="button" onclick="pullCloudState(true)">↻ Sync</button>
       <button class="pill-btn solid" type="button" onclick="openParentGate()">🛡️ Parent (<span id="pendingTotal">0</span>)</button>
     </div>
   </header>
 
+  <!-- DASHBOARD -->
+  <section class="panel hidden" id="dashboardView">
+    <h2>
+      <span>📊 Family Summary Dashboard</span>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-sm btn-secondary" type="button" onclick="pullCloudState(true)">Sync Now</button>
+        <button class="btn btn-sm btn-secondary" type="button" onclick="openLoginView()">Back</button>
+      </div>
+    </h2>
+    <div class="login-grid" id="dashboardCards"></div>
+  </section>
+
   <!-- LOGIN -->
   <section class="panel" id="loginView">
-    <h2><span>Choose Your Quest Login</span><span class="chip">Separate Tracks</span></h2>
+    <h2><span>Choose Your Quest Login</span><span class="chip" id="syncStatusChip">Local + Cloud</span></h2>
     <div class="login-grid">
       <div class="login-card">
         <div class="login-head">
@@ -251,7 +264,7 @@
           <div class="avatar">🛡️</div>
           <div>
             <strong>Parent Account</strong>
-            <div style="font-size:0.8rem;color:var(--muted);">Add tasks, backup &amp; approve · Default PIN: 1234</div>
+            <div style="font-size:0.8rem;color:var(--muted);">Approve, merge/import &amp; tune · PIN: 1234</div>
           </div>
         </div>
         <div class="pin-row">
@@ -341,7 +354,7 @@
         <span>🛡️ Parent Approval Queue</span>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn btn-sm btn-approve" type="button" onclick="exportHistory()">Export Data (.json)</button>
-          <button class="btn btn-sm btn-secondary" type="button" onclick="document.getElementById('importHistoryInput').click()">Import Data (.json)</button>
+          <button class="btn btn-sm btn-secondary" type="button" onclick="document.getElementById('importHistoryInput').click()">Merge/Import (.json)</button>
           <input id="importHistoryInput" type="file" accept="application/json" style="display:none" onchange="importHistory(event)" />
           <button class="btn btn-sm btn-secondary" type="button" onclick="logout()">Lock Parent Mode</button>
         </div>
@@ -485,8 +498,10 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-const STORAGE_KEY = "habitQuestV7";
-const LEGACY_KEYS = ["habitQuestV6", "habitQuestV5", "habitQuestV4", "habitQuestV3"];
+const STORAGE_KEY = "habitQuestV8";
+const LEGACY_KEYS = ["habitQuestV7", "habitQuestV6", "habitQuestV5", "habitQuestV4", "habitQuestV3"];
+const CLOUD_DB_URL = "https://personaltracker-95b63-default-rtdb.firebaseio.com";
+const FAMILY_KEY = "sortur-family-7x9k";
 
 const BASE_SCHEDULES = {
   kid: {
@@ -564,13 +579,29 @@ const REWARDS = [
   { id: "r5", icon: "🎟️", title: "$10 Gift Card / Special Outing", cost: 300 }
 ];
 
+const SEED_TREND_KID = [
+  { date: "12-09", pts: 89, wake: "06:45" }, { date: "12-10", pts: 76, wake: "07:30" },
+  { date: "12-11", pts: 63, wake: "07:00" }, { date: "12-12", pts: 95, wake: "06:30" },
+  { date: "12-13", pts: 82, wake: "07:15" }, { date: "12-14", pts: 69, wake: "06:45" },
+  { date: "12-15", pts: 56, wake: "07:30" }, { date: "12-16", pts: 88, wake: "07:00" },
+  { date: "12-17", pts: 75, wake: "06:30" }, { date: "12-18", pts: 62, wake: "07:15" },
+  { date: "12-19", pts: 94, wake: "06:45" }, { date: "12-20", pts: 81, wake: "07:30" },
+  { date: "12-21", pts: 68, wake: "07:00" }
+];
+
+const SEED_TREND_TEEN = [
+  { date: "12-09", pts: 89, wake: "05:45" }, { date: "12-10", pts: 76, wake: "06:30" },
+  { date: "12-11", pts: 63, wake: "06:00" }, { date: "12-12", pts: 95, wake: "05:30" },
+  { date: "12-13", pts: 82, wake: "06:15" }, { date: "12-14", pts: 69, wake: "05:45" },
+  { date: "12-15", pts: 56, wake: "06:30" }, { date: "12-16", pts: 88, wake: "06:00" },
+  { date: "12-17", pts: 75, wake: "05:30" }, { date: "12-18", pts: 62, wake: "06:15" },
+  { date: "12-19", pts: 94, wake: "05:45" }, { date: "12-20", pts: 81, wake: "06:30" },
+  { date: "12-21", pts: 68, wake: "06:00" }
+];
+
 function todayKey() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
-function defaultDayType() {
-  const day = new Date().getDay();
-  return (day === 0 || day === 6) ? "weekend" : "weekday";
 }
 function toMin(hhmm) {
   const [h, m] = (hhmm || "07:00").split(":").map(Number);
@@ -593,39 +624,62 @@ function computeAdjustedPts(basePts, baseTime, loggedTime) {
   if (delta <= 60) return { pts: Math.max(1, Math.round(basePts * 0.5)), delta, label: `+${delta}m (50%)` };
   return { pts: Math.max(1, Math.round(basePts * 0.25)), delta, label: `+${delta}m (25%)` };
 }
-function seedTrend(baseWake) {
-  const out = [];
-  for (let i = 13; i >= 1; i--) {
-    const d = new Date(); d.setDate(d.getDate() - i);
-    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    out.push({ date: key.slice(5), pts: 55 + ((i * 13) % 45), wake: fromMin(toMin(baseWake) + (((i * 7) % 5) - 2) * 15) });
-  }
-  return out;
-}
-function makeKid(key) {
-  const isKid = key === "kid";
+
+function makeSeedState() {
   return {
-    name: isKid ? "Tim" : "Sortik31",
-    pin: isKid ? "1111" : "2222",
-    dayType: defaultDayType(),
-    schedules: {
-      weekday: BASE_SCHEDULES[key].weekday.map(x => ({ ...x })),
-      weekend: BASE_SCHEDULES[key].weekend.map(x => ({ ...x }))
-    },
-    habits: BASE_HABITS[key].map(x => ({ ...x })),
-    submissions: {},
-    bank: 0,
-    lastDate: todayKey(),
-    trend: seedTrend(isKid ? "07:00" : "06:00"),
-    redemptions: []
+    parentPin: "1234",
+    kids: {
+      kid: {
+        name: "Tim",
+        pin: "1111",
+        dayType: "weekend",
+        schedules: {
+          weekday: BASE_SCHEDULES.kid.weekday.map(x => ({ ...x, custom: false })),
+          weekend: BASE_SCHEDULES.kid.weekend.map(x => ({ ...x, custom: false }))
+        },
+        habits: BASE_HABITS.kid.map(x => ({ ...x })),
+        submissions: {
+          kw1: { status: "approved", loggedTime: "08:00", earnedPts: 5 },
+          kw2: { status: "approved", loggedTime: "09:00", earnedPts: 4 },
+          kw6: { status: "approved", loggedTime: "18:30", earnedPts: 5 },
+          kw4: { status: "approved", loggedTime: "14:00", earnedPts: 10 },
+          kh1: { status: "approved", earnedPts: 5 }
+        },
+        bank: 29,
+        lastDate: "2026-12-22",
+        trend: SEED_TREND_KID.map(x => ({ ...x })),
+        redemptions: []
+      },
+      teen: {
+        name: "Sortik31",
+        pin: "2222",
+        dayType: "weekday",
+        schedules: {
+          weekday: BASE_SCHEDULES.teen.weekday.map(x => ({ ...x, custom: false })),
+          weekend: BASE_SCHEDULES.teen.weekend.map(x => ({ ...x, custom: false }))
+        },
+        habits: BASE_HABITS.teen.map(x => ({ ...x })),
+        submissions: {
+          th1: { status: "approved", earnedPts: 5 },
+          ts1: { status: "approved", loggedTime: "08:30", earnedPts: 1 },
+          ts2: { status: "approved", loggedTime: "09:15", earnedPts: 1 },
+          ts7: { status: "pending", loggedTime: "21:12", earnedPts: 1 }
+        },
+        bank: 7,
+        lastDate: "2026-12-22",
+        trend: SEED_TREND_TEEN.map(x => ({ ...x })),
+        redemptions: []
+      }
+    }
   };
 }
+
 function normalizeState(raw) {
-  const base = { parentPin: "1234", kids: { kid: makeKid("kid"), teen: makeKid("teen") } };
+  const base = makeSeedState();
   if (!raw || !raw.kids) return base;
   const kids = {};
   for (const key of ["kid", "teen"]) {
-    const def = makeKid(key);
+    const def = base.kids[key];
     const inc = raw.kids[key] || {};
     const schedules = {};
     for (const dt of ["weekday", "weekend"]) {
@@ -640,12 +694,15 @@ function normalizeState(raw) {
       schedules,
       habits: Array.isArray(inc.habits) && inc.habits.length ? inc.habits : def.habits,
       submissions: inc.submissions || {},
+      bank: typeof inc.bank === "number" ? inc.bank : def.bank,
+      lastDate: inc.lastDate || def.lastDate,
       trend: Array.isArray(inc.trend) && inc.trend.length ? inc.trend : def.trend,
       redemptions: Array.isArray(inc.redemptions) ? inc.redemptions : []
     };
   }
   return { parentPin: raw.parentPin || "1234", kids };
 }
+
 function loadState() {
   try {
     for (const k of [STORAGE_KEY, ...LEGACY_KEYS]) {
@@ -657,7 +714,7 @@ function loadState() {
       }
     }
   } catch {}
-  return normalizeState(null);
+  return makeSeedState();
 }
 
 let state = loadState();
@@ -670,13 +727,58 @@ let configDay = "weekday";
 let modalCtx = null;
 let dialMode = "hour";
 let dialDragging = false;
+let isPulling = false;
 let toastTimer;
 
-function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} }
+function saveLocalOnly() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+}
+function save() {
+  saveLocalOnly();
+  pushCloudState();
+}
 function toast(msg) {
   const el = document.getElementById("toast");
   el.textContent = msg; el.classList.add("show");
   clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2500);
+}
+
+async function pushCloudState() {
+  if (isPulling) return;
+  try {
+    await fetch(`${CLOUD_DB_URL}/families/${FAMILY_KEY}.json`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ updatedAt: Date.now(), data: state })
+    });
+    document.getElementById("syncStatusChip").textContent = "Cloud Synced";
+  } catch {
+    document.getElementById("syncStatusChip").textContent = "Offline Cache";
+  }
+}
+
+async function pullCloudState(showToast = false) {
+  try {
+    const res = await fetch(`${CLOUD_DB_URL}/families/${FAMILY_KEY}.json`);
+    if (!res.ok) return;
+    const remote = await res.json();
+    if (remote && remote.data && remote.data.kids) {
+      isPulling = true;
+      state = normalizeState(remote.data);
+      saveLocalOnly();
+      render();
+      isPulling = false;
+      document.getElementById("syncStatusChip").textContent = "Cloud Synced";
+      if (showToast) toast("Synced from Firebase!");
+    } else {
+      // Seed Firebase once with merged Tim + Sortik31 data
+      await pushCloudState();
+      if (showToast) toast("Seeded Firebase with both kids' data!");
+    }
+  } catch {
+    isPulling = false;
+    if (showToast) toast("Could not reach Firebase; using local data.");
+  }
 }
 
 function exportHistory() {
@@ -684,8 +786,9 @@ function exportHistory() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url; a.download = `habit-quest-backup-${todayKey()}.json`; a.click();
-  URL.revokeObjectURL(url); toast("Exported historical data (.json)!");
+  URL.revokeObjectURL(url); toast("Exported JSON backup!");
 }
+
 function importHistory(event) {
   const file = event.target.files[0]; if (!file) return;
   const reader = new FileReader();
@@ -694,8 +797,19 @@ function importHistory(event) {
       const parsed = JSON.parse(reader.result);
       const rawState = parsed && parsed.data ? parsed.data : parsed;
       if (!rawState || !rawState.kids || !rawState.kids.kid || !rawState.kids.teen) throw new Error();
-      state = normalizeState(rawState); save(); render(); toast("Imported historical data!");
-    } catch { toast("Invalid backup JSON file."); }
+      const inc = normalizeState(rawState);
+      // Merge per-kid if one phone had empty bank/submissions
+      for (const key of ["kid", "teen"]) {
+        const cur = state.kids[key];
+        const nxt = inc.kids[key];
+        const curHasData = cur.bank > 0 || Object.keys(cur.submissions).length > 0;
+        const nxtHasData = nxt.bank > 0 || Object.keys(nxt.submissions).length > 0;
+        if (nxtHasData || !curHasData) {
+          state.kids[key] = nxt;
+        }
+      }
+      save(); render(); toast("Merged/imported backup!");
+    } catch { toast("Invalid JSON backup file."); }
   };
   reader.readAsText(file); event.target.value = "";
 }
@@ -718,6 +832,7 @@ function openParentGate() {
   if (pin.trim() !== state.parentPin) { toast("Wrong Parent PIN."); return; }
   view = "parent"; activeKid = null; render();
 }
+function openDashboard() { view = "dashboard"; activeKid = null; render(); }
 function openLoginView() { view = "login"; activeKid = null; render(); }
 function logout() { view = "login"; activeKid = null; render(); toast("Signed out."); }
 
@@ -733,14 +848,12 @@ function setKidDayType(dt) {
   save(); render();
 }
 
-/* Rotary Clock Dial */
 function openTimeModal(taskId) {
   const k = state.kids[activeKid];
   const list = k.schedules[k.dayType] || k.schedules.weekday;
   const task = list.find(t => t.id === taskId); if (!task) return;
   const existing = k.submissions[taskId];
-  modalCtx = { taskId, task };
-  dialMode = "hour";
+  modalCtx = { taskId, task }; dialMode = "hour";
   document.getElementById("modalTitle").textContent = `${task.icon} ${task.title}`;
   document.getElementById("modalMeta").textContent = `Baseline: ${task.baseTime} (${format12h(task.baseTime)}) · Base ${task.pts} pts`;
   document.getElementById("modalTimeInput").value = (existing && existing.loggedTime) || task.baseTime;
@@ -762,78 +875,49 @@ function nudgeTime(mins) {
   el.value = fromMin(toMin(el.value || "07:00") + mins);
   syncDialUI();
 }
-function setBaselineTime() {
-  if (!modalCtx) return;
-  document.getElementById("modalTimeInput").value = modalCtx.task.baseTime;
-  syncDialUI();
-}
+function setBaselineTime() { if (modalCtx) { document.getElementById("modalTimeInput").value = modalCtx.task.baseTime; syncDialUI(); } }
 function setNowTime() {
   const d = new Date();
   document.getElementById("modalTimeInput").value = `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
   syncDialUI();
 }
-
 function syncDialUI() {
   if (!modalCtx) return;
   const hhmm = document.getElementById("modalTimeInput").value || modalCtx.task.baseTime;
   const [h, m] = hhmm.split(":").map(Number);
-  const isPM = h >= 12;
-  const h12 = h % 12 || 12;
-
+  const isPM = h >= 12; const h12 = h % 12 || 12;
   document.getElementById("dialReadout").textContent = format12h(hhmm);
   document.getElementById("dialHourBtn").classList.toggle("active", dialMode === "hour");
   document.getElementById("dialMinBtn").classList.toggle("active", dialMode === "minute");
   document.getElementById("ampmAmBtn").classList.toggle("active", !isPM);
   document.getElementById("ampmPmBtn").classList.toggle("active", isPM);
-
   const adj = computeAdjustedPts(modalCtx.task.pts, modalCtx.task.baseTime, hhmm);
   const prev = document.getElementById("modalPreview");
   prev.textContent = `${adj.label} → ${adj.pts} / ${modalCtx.task.pts} pts`;
   prev.className = `chip ${adj.delta <= 0 ? "ok" : "late"}`;
-
   const svg = document.getElementById("rotaryDial");
   const cx = 120, cy = 120, rOuter = 92, rHand = 72;
-  const ticks = dialMode === "hour" ? 12 : 12;
   let labels = "";
   for (let i = 1; i <= 12; i++) {
     const val = dialMode === "hour" ? i : ((i * 5) % 60);
     const ang = (i * 30 - 90) * Math.PI / 180;
-    const tx = cx + rOuter * Math.cos(ang);
-    const ty = cy + rOuter * Math.sin(ang);
-    labels += `<text x="${tx}" y="${ty + 4}" text-anchor="middle" font-size="13" font-weight="800" fill="#334155">${dialMode === "hour" ? val : String(val).padStart(2,"0")}</text>`;
+    labels += `<text x="${cx + rOuter * Math.cos(ang)}" y="${cy + rOuter * Math.sin(ang) + 4}" text-anchor="middle" font-size="13" font-weight="800" fill="#334155">${dialMode === "hour" ? val : String(val).padStart(2,"0")}</text>`;
   }
-  const activeAngle = (dialMode === "hour" ? (h12 * 30) : (m * 6)) - 90;
-  const rad = activeAngle * Math.PI / 180;
-  const hx = cx + rHand * Math.cos(rad);
-  const hy = cy + rHand * Math.sin(rad);
-  svg.innerHTML = `
-    <circle cx="${cx}" cy="${cy}" r="112" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3" />
-    <circle cx="${cx}" cy="${cy}" r="76" fill="none" stroke="#e2e8f0" stroke-dasharray="4 4" />
-    ${labels}
-    <line x1="${cx}" y1="${cy}" x2="${hx}" y2="${hy}" stroke="#f97316" stroke-width="5" stroke-linecap="round" />
-    <circle cx="${hx}" cy="${hy}" r="10" fill="#f97316" />
-    <circle cx="${cx}" cy="${cy}" r="6" fill="#0f172a" />
-  `;
+  const rad = ((dialMode === "hour" ? h12 * 30 : m * 6) - 90) * Math.PI / 180;
+  const hx = cx + rHand * Math.cos(rad), hy = cy + rHand * Math.sin(rad);
+  svg.innerHTML = `<circle cx="${cx}" cy="${cy}" r="112" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3" /><circle cx="${cx}" cy="${cy}" r="76" fill="none" stroke="#e2e8f0" stroke-dasharray="4 4" />${labels}<line x1="${cx}" y1="${cy}" x2="${hx}" y2="${hy}" stroke="#f97316" stroke-width="5" stroke-linecap="round" /><circle cx="${hx}" cy="${hy}" r="10" fill="#f97316" /><circle cx="${cx}" cy="${cy}" r="6" fill="#0f172a" />`;
 }
-
 function handleDialPointer(evt) {
   const svg = document.getElementById("rotaryDial");
   const rect = svg.getBoundingClientRect();
   const x = ((evt.clientX - rect.left) / rect.width) * 240 - 120;
   const y = ((evt.clientY - rect.top) / rect.height) * 240 - 120;
-  let deg = Math.atan2(y, x) * 180 / Math.PI + 90;
-  if (deg < 0) deg += 360;
-
+  let deg = Math.atan2(y, x) * 180 / Math.PI + 90; if (deg < 0) deg += 360;
   const input = document.getElementById("modalTimeInput");
   let [h, m] = (input.value || "07:00").split(":").map(Number);
   const isPM = h >= 12;
-  if (dialMode === "hour") {
-    let h12 = Math.round(deg / 30) % 12;
-    if (h12 === 0) h12 = 12;
-    h = isPM ? (h12 === 12 ? 12 : h12 + 12) : (h12 === 12 ? 0 : h12);
-  } else {
-    m = Math.round(deg / 6) % 60;
-  }
+  if (dialMode === "hour") { let h12 = Math.round(deg / 30) % 12 || 12; h = isPM ? (h12 === 12 ? 12 : h12 + 12) : (h12 === 12 ? 0 : h12); }
+  else { m = Math.round(deg / 6) % 60; }
   input.value = `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}`;
   syncDialUI();
 }
@@ -845,18 +929,15 @@ document.getElementById("modalTimeInput").addEventListener("input", syncDialUI);
 
 function confirmTimeSubmit() {
   if (!modalCtx) return;
-  const k = state.kids[activeKid];
-  const { taskId, task } = modalCtx;
+  const k = state.kids[activeKid]; const { taskId, task } = modalCtx;
   const loggedTime = document.getElementById("modalTimeInput").value || task.baseTime;
   const adj = computeAdjustedPts(task.pts, task.baseTime, loggedTime);
   k.submissions[taskId] = { status: "pending", loggedTime, earnedPts: adj.pts };
-  save(); closeTimeModal(); render();
-  toast(`Submitted ${format12h(loggedTime)} (${adj.pts} pts)!`);
+  save(); closeTimeModal(); render(); toast(`Submitted ${format12h(loggedTime)} (${adj.pts} pts)!`);
 }
 
 function toggleHabit(habitId, pts, title) {
-  const k = state.kids[activeKid];
-  const cur = k.submissions[habitId];
+  const k = state.kids[activeKid]; const cur = k.submissions[habitId];
   if (cur && cur.status === "approved") { toast("Already approved!"); return; }
   if (cur && cur.status === "pending") { delete k.submissions[habitId]; toast("Withdrew pending habit."); }
   else { k.submissions[habitId] = { status: "pending", earnedPts: pts }; toast(`Submitted "${title}"!`); }
@@ -864,8 +945,7 @@ function toggleHabit(habitId, pts, title) {
 }
 
 function requestReward(rewardId) {
-  const r = REWARDS.find(x => x.id === rewardId);
-  const k = state.kids[activeKid];
+  const r = REWARDS.find(x => x.id === rewardId); const k = state.kids[activeKid];
   if (!r || k.bank < r.cost) return;
   k.redemptions.unshift({ id: `${Date.now()}-${Math.random().toString(36).slice(2,6)}`, title: r.title, cost: r.cost, status: "pending", date: todayKey().slice(5) });
   save(); render(); toast(`Requested "${r.title}"!`);
@@ -889,42 +969,23 @@ function getTotals(key) {
 }
 
 function startNewDay() {
-  const k = state.kids[activeKid];
-  const tKey = todayKey();
+  const k = state.kids[activeKid]; const tKey = todayKey();
   if (k.lastDate === tKey) { toast("Already on today's sheet!"); return; }
   const { approved, wakeLogged } = getTotals(activeKid);
   const wakeTask = (k.schedules[k.dayType] || k.schedules.weekday).find(x => x.isWake);
   if (!confirm(`Close ${k.lastDate} (${approved} pts) and save to trend history?`)) return;
   k.trend.push({ date: k.lastDate.slice(5), pts: approved, wake: wakeLogged || (wakeTask ? wakeTask.baseTime : "07:00") });
   k.trend = k.trend.slice(-30);
-  k.submissions = {};
-  k.dayType = defaultDayType();
-  k.lastDate = tKey;
+  k.submissions = {}; k.lastDate = tKey;
   save(); render();
 }
 
-function approveSub(kidKey, id) {
-  const k = state.kids[kidKey]; const sub = k.submissions[id];
-  if (!sub || sub.status !== "pending") return;
-  sub.status = "approved"; k.bank += sub.earnedPts;
-  save(); render(); toast(`Approved +${sub.earnedPts} pts for ${k.name}!`);
-}
+function approveSub(kidKey, id) { const k = state.kids[kidKey]; const sub = k.submissions[id]; if (!sub || sub.status !== "pending") return; sub.status = "approved"; k.bank += sub.earnedPts; save(); render(); toast(`Approved +${sub.earnedPts} pts for ${k.name}!`); }
 function rejectSub(kidKey, id) { delete state.kids[kidKey].submissions[id]; save(); render(); toast("Returned submission."); }
-function approveRed(kidKey, redId) {
-  const k = state.kids[kidKey]; const r = k.redemptions.find(x => x.id === redId);
-  if (!r || r.status !== "pending" || k.bank < r.cost) return;
-  k.bank -= r.cost; r.status = "approved"; save(); render(); toast(`Approved ${r.title}!`);
-}
-function rejectRed(kidKey, redId) {
-  const r = state.kids[kidKey].redemptions.find(x => x.id === redId);
-  if (!r || r.status !== "pending") return;
-  r.status = "rejected"; save(); render(); toast(`Declined ${r.title}.`);
-}
+function approveRed(kidKey, redId) { const k = state.kids[kidKey]; const r = k.redemptions.find(x => x.id === redId); if (!r || r.status !== "pending" || k.bank < r.cost) return; k.bank -= r.cost; r.status = "approved"; save(); render(); toast(`Approved ${r.title}!`); }
+function rejectRed(kidKey, redId) { const r = state.kids[kidKey].redemptions.find(x => x.id === redId); if (!r || r.status !== "pending") return; r.status = "rejected"; save(); render(); toast(`Declined ${r.title}.`); }
 
-function toggleNewTaskTimeField() {
-  const isSched = document.getElementById("newTaskType").value === "schedule";
-  document.getElementById("newTaskTimeWrap").style.display = isSched ? "grid" : "none";
-}
+function toggleNewTaskTimeField() { document.getElementById("newTaskTimeWrap").style.display = document.getElementById("newTaskType").value === "schedule" ? "grid" : "none"; }
 function addParentTask() {
   const type = document.getElementById("newTaskType").value;
   const icon = document.getElementById("newTaskIcon").value.trim() || "⭐";
@@ -934,11 +995,8 @@ function addParentTask() {
   if (!title) { toast("Enter a task title first."); return; }
   const k = state.kids[configKid];
   const id = `custom_${configDay}_${Date.now().toString(36)}`;
-  if (type === "schedule") {
-    k.schedules[configDay].push({ id, icon, baseTime, title, pts, custom: true });
-  } else {
-    k.habits.push({ id, icon, title, pts, custom: true });
-  }
+  if (type === "schedule") k.schedules[configDay].push({ id, icon, baseTime, title, pts, custom: true });
+  else k.habits.push({ id, icon, title, pts, custom: true });
   document.getElementById("newTaskTitle").value = "";
   save(); render(); toast(`Added "${title}" for ${k.name}!`);
 }
@@ -946,26 +1004,16 @@ function deleteCustomTask(kidKey, dayType, id, kind) {
   const k = state.kids[kidKey];
   if (kind === "schedule") k.schedules[dayType] = k.schedules[dayType].filter(x => x.id !== id);
   else k.habits = k.habits.filter(x => x.id !== id);
-  delete k.submissions[id];
-  save(); render(); toast("Removed custom task.");
+  delete k.submissions[id]; save(); render(); toast("Removed custom task.");
 }
 function updateScheduleConfig(kidKey, dayType, taskId, field, value) {
-  const item = state.kids[kidKey].schedules[dayType].find(x => x.id === taskId);
-  if (!item) return;
+  const item = state.kids[kidKey].schedules[dayType].find(x => x.id === taskId); if (!item) return;
   if (field === "baseTime") item.baseTime = value || "07:00";
   if (field === "pts") item.pts = Math.max(1, Number(value) || 1);
   save(); render();
 }
-function updateKidPin(kidKey) {
-  const val = document.getElementById(kidKey === "kid" ? "setPinKid" : "setPinTeen").value.trim();
-  if (val.length < 4) { toast("Min 4 chars."); return; }
-  state.kids[kidKey].pin = val; save(); toast("Passcode saved.");
-}
-function updateParentPin() {
-  const val = document.getElementById("setPinParent").value.trim();
-  if (val.length < 4) { toast("Min 4 chars."); return; }
-  state.parentPin = val; document.getElementById("setPinParent").value = ""; save(); toast("Parent PIN saved.");
-}
+function updateKidPin(kidKey) { const val = document.getElementById(kidKey === "kid" ? "setPinKid" : "setPinTeen").value.trim(); if (val.length < 4) { toast("Min 4 chars."); return; } state.kids[kidKey].pin = val; save(); toast("Passcode saved."); }
+function updateParentPin() { const val = document.getElementById("setPinParent").value.trim(); if (val.length < 4) { toast("Min 4 chars."); return; } state.parentPin = val; document.getElementById("setPinParent").value = ""; save(); toast("Parent PIN saved."); }
 
 function setRange(n) { trendRange = n; document.getElementById("pts7Btn").classList.toggle("active", n === 7); document.getElementById("pts14Btn").classList.toggle("active", n === 14); renderCharts(state.kids[activeKid]); }
 function setAuditKid(k) { auditKid = k; document.getElementById("auditKidBtn").className = `btn btn-sm ${k==="kid"?"":"btn-secondary"}`; document.getElementById("auditTeenBtn").className = `btn btn-sm ${k==="teen"?"":"btn-secondary"}`; renderAudit(); }
@@ -991,10 +1039,8 @@ function renderCharts(kid) {
 
   document.getElementById("wakeBaseChip").textContent = `Target ${baseWake}`;
   const wakeSvg = document.getElementById("wakeChart");
-  const mins = series.map(d => toMin(d.wake));
-  const baseM = toMin(baseWake);
-  const minM = Math.min(baseM - 60, ...mins) - 15;
-  const maxM = Math.max(baseM + 90, ...mins) + 15;
+  const mins = series.map(d => toMin(d.wake)); const baseM = toMin(baseWake);
+  const minM = Math.min(baseM - 60, ...mins) - 15; const maxM = Math.max(baseM + 90, ...mins) + 15;
   const baseY = padY + ((baseM - minM) / Math.max(1, maxM - minM)) * (h - padY);
   const coordsWake = mins.map((m, i) => `${padX + (i / Math.max(1, series.length - 1)) * (w - padX)},${padY + ((m - minM) / Math.max(1, maxM - minM)) * (h - padY)}`).join(" ");
   const dots = series.map((d, i) => {
@@ -1042,6 +1088,28 @@ function renderConfig() {
   document.getElementById("scheduleConfig").innerHTML = schedRows + habitRows;
 }
 
+function renderDashboard() {
+  document.getElementById("dashboardCards").innerHTML = ["kid", "teen"].map(key => {
+    const k = state.kids[key];
+    const { approved, pending, wakeLogged } = getTotals(key);
+    const pendingReds = k.redemptions.filter(r => r.status === "pending").length;
+    const avgPts = k.trend.length ? Math.round(k.trend.reduce((s, d) => s + d.pts, 0) / k.trend.length) : 0;
+    return `
+      <div class="login-card">
+        <div class="login-head">
+          <div class="avatar">${key === "kid" ? "☀️" : "🌙"}</div>
+          <div>
+            <strong>${k.name}</strong>
+            <div class="task-sub">Schedule: ${k.dayType} · Last sheet: ${k.lastDate}</div>
+          </div>
+        </div>
+        <div>Bank: <strong>${k.bank} pts</strong> · Today: <strong>${approved} pts</strong> · 14d Avg: <strong>${avgPts} pts</strong></div>
+        <div class="task-sub">Logged Wake: <strong>${wakeLogged || "--:--"}</strong> · Pending: <strong>${pending} pts</strong> (${pendingReds} rewards)</div>
+      </div>
+    `;
+  }).join("");
+}
+
 function countPending() {
   let c = 0;
   for (const key of ["kid", "teen"]) {
@@ -1061,20 +1129,28 @@ function render() {
   document.getElementById("pendingTotal").textContent = countPending();
   document.getElementById("loginKidName").textContent = state.kids.kid.name;
   document.getElementById("loginTeenName").textContent = state.kids.teen.name;
+  document.getElementById("dashboardView").classList.toggle("hidden", view !== "dashboard");
   document.getElementById("loginView").classList.toggle("hidden", view !== "login");
   document.getElementById("kidView").classList.toggle("hidden", view !== "kid");
   document.getElementById("parentView").classList.toggle("hidden", view !== "parent");
 
+  if (view === "dashboard") {
+    document.getElementById("modeOrb").textContent = "📊";
+    document.getElementById("headerTitle").textContent = "✦ FAMILY DASHBOARD";
+    document.getElementById("headerSub").textContent = "Side-by-side summary for Tim & Sortik31";
+    renderDashboard();
+    return;
+  }
+
   if (view === "login") {
     document.getElementById("modeOrb").textContent = "🌟";
     document.getElementById("headerTitle").textContent = "✦ HABIT QUEST";
-    document.getElementById("headerSub").textContent = "Rotary dial time logging, weekend/holiday schedules & parent approvals";
+    document.getElementById("headerSub").textContent = "Rotary dial time logging, dashboard & Firebase sync";
     return;
   }
 
   if (view === "kid" && activeKid) {
-    const k = state.kids[activeKid];
-    const dt = k.dayType || "weekday";
+    const k = state.kids[activeKid]; const dt = k.dayType || "weekday";
     const sched = k.schedules[dt] || k.schedules.weekday;
     const { approved, pending, wakeLogged } = getTotals(activeKid);
     const pendingReds = k.redemptions.filter(r => r.status === "pending").reduce((s, r) => s + r.cost, 0);
@@ -1083,7 +1159,7 @@ function render() {
 
     document.getElementById("modeOrb").textContent = activeKid === "kid" ? "☀️" : "🌙";
     document.getElementById("headerTitle").textContent = `✦ ${k.name.toUpperCase()} — QUEST TRACK`;
-    document.getElementById("headerSub").textContent = `${todayKey()} · ${dt === "weekend" ? "Weekend / Holiday Schedule" : "Weekday Schedule"}`;
+    document.getElementById("headerSub").textContent = `Sheet: ${k.lastDate} · ${dt === "weekend" ? "Weekend / Holiday" : "Weekday"}`;
     document.getElementById("kidNameInput").value = k.name;
     document.getElementById("dayWeekdayBtn").classList.toggle("active", dt === "weekday");
     document.getElementById("dayWeekendBtn").classList.toggle("active", dt === "weekend");
@@ -1098,8 +1174,7 @@ function render() {
     document.getElementById("bankChip").textContent = `${avail} pts available`;
 
     document.getElementById("scheduleList").innerHTML = sched.map(t => {
-      const sub = k.submissions[t.id];
-      const status = sub ? sub.status : "none";
+      const sub = k.submissions[t.id]; const status = sub ? sub.status : "none";
       const adj = sub && sub.loggedTime ? computeAdjustedPts(t.pts, t.baseTime, sub.loggedTime) : null;
       return `
         <div class="task-card ${status}">
@@ -1147,7 +1222,7 @@ function render() {
   if (view === "parent") {
     document.getElementById("modeOrb").textContent = "🛡️";
     document.getElementById("headerTitle").textContent = "✦ PARENT CONSOLE";
-    document.getElementById("headerSub").textContent = "Add tasks, tune weekday/weekend baselines, export/import & approve";
+    document.getElementById("headerSub").textContent = "Approve submissions, audit time spent, merge/import & tune";
 
     const cards = [];
     for (const key of ["kid", "teen"]) {
@@ -1199,6 +1274,10 @@ function render() {
 }
 
 render();
+pullCloudState(false);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) pullCloudState(false);
+});
 </script>
 </body>
 </html>
